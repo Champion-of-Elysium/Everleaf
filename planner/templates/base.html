@@ -15,9 +15,9 @@
   {% csrf_token %}
   <input type="hidden" name="next" value="{% if back %}{% url back %}{% else %}{{ request.get_full_path }}{% endif %}">
   {% if lang == 'fa' %}
-    <button class="outline" type="submit" lang="en" name="language" value="en">English</button>
+    <button class="secondary-action" type="submit" lang="en" name="language" value="en">English</button>
   {% else %}
-    <button class="outline" type="submit" lang="fa" name="language" value="fa">فارسی</button>
+    <button class="secondary-action" type="submit" lang="fa" name="language" value="fa">فارسی</button>
   {% endif %}
 </form></div></header>
 <main class="shell">{% block content %}{% endblock %}</main></body></html>
