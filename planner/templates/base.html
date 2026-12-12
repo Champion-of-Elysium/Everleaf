@@ -1,0 +1,14 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Dashboard{% endblock %} · Everleaf</title>
+<meta name="description" content="Small steps. Lasting growth.">
+<link rel="icon" type="image/svg+xml" href="{% static 'everleaf.svg' %}">
+<link rel="stylesheet" href="{% static 'style.css' %}"><script src="{% static 'app.js' %}" defer></script></head>
+<body><header><div class="shell top"><a href="/" class="brand" aria-label="Everleaf home">
+  <img src="{% static 'everleaf.svg' %}" width="42" height="42" alt="">
+  <span class="flex flex-col leading-tight">Everleaf
+    <span class="text-xs font-normal tracking-normal text-[#536b58]">Small steps. Lasting growth.</span>
+  </span>
+</a>
+<nav aria-label="Main navigation"><a href="/" {% if page == 'dashboard' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='grid' %}Dashboard</a><a href="/subjects/" {% if page == 'subjects' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='layers' %}Subjects</a><a href="/library/" {% if page == 'library' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='video' %}Video library</a></nav><span class="personal"><i></i> Personal workspace</span></div></header>
+<main class="shell">{% block content %}{% endblock %}</main></body></html>
