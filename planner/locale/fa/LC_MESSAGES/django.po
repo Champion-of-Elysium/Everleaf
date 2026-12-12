@@ -1,0 +1,263 @@
+msgid ""
+msgstr ""
+"Language: fa\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Dashboard"
+msgstr "داشبورد"
+
+msgid "Small steps. Lasting growth."
+msgstr "گام‌های کوچک. رشد پایدار."
+
+msgid "Everleaf home"
+msgstr "صفحهٔ اصلی اورلیف"
+
+msgid "Main navigation"
+msgstr "منوی اصلی"
+
+msgid "Subjects"
+msgstr "درس‌ها"
+
+msgid "Video library"
+msgstr "کتابخانهٔ ویدیو"
+
+msgid "Personal workspace"
+msgstr "فضای مطالعهٔ من"
+
+msgid "MASTER’S ENTRANCE EXAM"
+msgstr "آزمون کارشناسی ارشد"
+
+msgid "Study dashboard"
+msgstr "داشبورد مطالعه"
+
+msgid "Study time today"
+msgstr "زمان مطالعهٔ امروز"
+
+msgid "Today’s tasks"
+msgstr "کارهای امروز"
+
+msgid "Exam subjects"
+msgstr "درس‌های آزمون"
+
+msgid "Video content"
+msgstr "مدت کل ویدیوها"
+
+msgid "Study plan"
+msgstr "برنامهٔ مطالعه"
+
+msgid "Add task"
+msgstr "افزودن کار"
+
+msgid "Today"
+msgstr "امروز"
+
+msgid "Planned tasks"
+msgstr "کارهای برنامه‌ریزی‌شده"
+
+msgid "View plan for date"
+msgstr "مشاهدهٔ برنامه برای تاریخ"
+
+msgid "Show plan"
+msgstr "نمایش برنامه"
+
+msgid "min"
+msgstr "دقیقه"
+
+msgid "Edit"
+msgstr "ویرایش"
+
+msgid "Mark complete"
+msgstr "علامت‌گذاری به‌عنوان انجام‌شده"
+
+msgid "Mark incomplete"
+msgstr "بازگرداندن به کارهای انجام‌نشده"
+
+msgid "Your plan is open. Add a task for this date."
+msgstr "هنوز کاری برای این روز ثبت نشده است."
+
+msgid "Exam overview"
+msgstr "مشخصات آزمون"
+
+msgid "Questions"
+msgstr "تعداد سؤال"
+
+msgid "Exam duration"
+msgstr "مدت آزمون"
+
+msgid "Focus timer"
+msgstr "زمان‌سنج مطالعه"
+
+msgid "Running"
+msgstr "در حال ثبت"
+
+msgid "Idle"
+msgstr "آماده"
+
+msgid "Subject"
+msgstr "درس"
+
+msgid "Select a subject"
+msgstr "یک درس انتخاب کنید"
+
+msgid "Stop and save"
+msgstr "پایان و ذخیره"
+
+msgid "Start timer"
+msgstr "شروع مطالعه"
+
+msgid "Recent sessions"
+msgstr "مطالعه‌های اخیر"
+
+msgid "Your completed sessions will appear here."
+msgstr "پس از پایان مطالعه، زمان ثبت‌شده را اینجا می‌بینید."
+
+msgid "Close dialog"
+msgstr "بستن پنجره"
+
+msgid "Task name"
+msgstr "عنوان کار"
+
+msgid "What will you study?"
+msgstr "چه چیزی می‌خوانید؟"
+
+msgid "Date"
+msgstr "تاریخ"
+
+msgid "Minutes"
+msgstr "دقیقه"
+
+msgid "Delete task"
+msgstr "حذف کار"
+
+msgid "Save task"
+msgstr "ذخیرهٔ کار"
+
+msgid "Edit task"
+msgstr "ویرایش کار"
+
+msgid "Delete this task?"
+msgstr "این کار حذف شود؟"
+
+msgid "Remove this video?"
+msgstr "این ویدیو حذف شود؟"
+
+msgid "Check your entry"
+msgstr "اطلاعات واردشده را بررسی کنید"
+
+msgid "Return to workspace"
+msgstr "بازگشت به فضای مطالعه"
+
+msgid "STUDY MATERIALS"
+msgstr "منابع مطالعه"
+
+msgid "Keep track of lesson lengths across your subjects."
+msgstr "مدت ویدیوهای هر درس را اینجا ببینید."
+
+msgid "Videos by subject"
+msgstr "ویدیوها به تفکیک درس"
+
+msgid "videos"
+msgstr "ویدیو"
+
+msgid "Remove"
+msgstr "حذف"
+
+msgid "No videos added yet."
+msgstr "هنوز ویدیویی ثبت نشده است."
+
+msgid "Add videos"
+msgstr "افزودن ویدیو"
+
+msgid "Lesson or series title"
+msgstr "عنوان ویدیو یا مجموعه"
+
+msgid "Number of videos"
+msgstr "تعداد ویدیوها"
+
+msgid "Duration of each video (minutes)"
+msgstr "مدت هر ویدیو (دقیقه)"
+
+msgid "e.g. 25, 30, 45"
+msgstr "مثلاً ۲۵، ۳۰، ۴۵"
+
+msgid "Enter one whole number per video, separated by commas."
+msgstr "مدت هر ویدیو را به دقیقه وارد کنید و عددها را با ویرگول جدا کنید."
+
+msgid "Add to library"
+msgstr "افزودن به کتابخانه"
+
+msgid "Your syllabus, exam weights and tracked study time."
+msgstr "درس‌ها، ضرایب آزمون و زمان مطالعهٔ ثبت‌شده برای هر درس."
+
+msgid "Subject breakdown"
+msgstr "جزئیات درس‌ها"
+
+msgid "Weight"
+msgstr "ضریب"
+
+msgid "Study time"
+msgstr "زمان مطالعه"
+
+msgid "The listed subjects account for 83 of the exam’s 85 questions."
+msgstr "از ۸۵ سؤال آزمون، ۸۳ سؤال در این فهرست مشخص شده است."
+
+msgid "English Language"
+msgstr "زبان انگلیسی"
+
+msgid "Statistics and Probability"
+msgstr "آمار و احتمال"
+
+msgid "Discrete Mathematics"
+msgstr "ریاضیات گسسته"
+
+msgid "Linear Algebra"
+msgstr "جبر خطی"
+
+msgid "Logic Circuits"
+msgstr "مدارهای منطقی"
+
+msgid "Computer Architecture"
+msgstr "معماری کامپیوتر"
+
+msgid "Theory of Languages and Machines"
+msgstr "نظریهٔ زبان‌ها و ماشین‌ها"
+
+msgid "Fundamentals of Computing and Programming"
+msgstr "مبانی کامپیوتر و برنامه‌سازی"
+
+msgid "Data Structures"
+msgstr "ساختمان داده‌ها"
+
+msgid "Algorithm Design"
+msgstr "طراحی الگوریتم"
+
+msgid "Artificial Intelligence"
+msgstr "هوش مصنوعی"
+
+msgid "Operating Systems"
+msgstr "سیستم‌های عامل"
+
+msgid "Review trees and graphs"
+msgstr "مرور درخت‌ها و گراف‌ها"
+
+msgid "Practice sorting algorithms"
+msgstr "تمرین الگوریتم‌های مرتب‌سازی"
+
+msgid "Build academic vocabulary"
+msgstr "تمرین واژگان دانشگاهی"
+
+msgid "Enter one duration of 1–1440 minutes per video, separated by commas."
+msgstr "برای هر ویدیو یک عدد بین ۱ تا ۱۴۴۰ دقیقه وارد کنید و عددها را با ویرگول جدا کنید."
+
+msgid "Enter a valid Shamsi date in YYYY/MM/DD format."
+msgstr "تاریخ شمسی معتبری به صورت سال/ماه/روز وارد کنید، مانند ۱۴۰۵/۰۱/۰۱."
+
+msgid "%(hours)dh %(minutes)02dm"
+msgstr "%(hours)d ساعت و %(minutes)02d دقیقه"
+
+msgid "%(minutes)dm"
+msgstr "%(minutes)d دقیقه"
+
+msgid "%(seconds)ds"
+msgstr "%(seconds)d ثانیه"
