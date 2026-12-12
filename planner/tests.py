@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, datetime, timedelta, timezone as dt_timezone
 from django.test import TestCase
 from django.utils import timezone
 from .models import Session, Subject, Task, Video
@@ -48,4 +48,34 @@ class WorkspaceTests(TestCase):
         self.assertContains(self.client.get("/"), "1h 10m")
         self.client.post(f"/videos/{Video.objects.first().pk}/delete/")
         self.assertContains(self.client.get("/library/"), "45m")
+
+
+    def test_language_switch_and_shamsi_task_dates(self):
+        day_url = "/?day=2025-03-21"
+        response = self.client.post("/language/", {"language": "fa", "next": day_url}, follow=True)
+        self.assertContains(response, 'lang="fa" dir="rtl"')
+        self.assertContains(response, 'value="۱۴۰۴/۰۱/۰۱"')
+        self.assertContains(response, "افزودن کار")
+        self.assertContains(self.client.get("/subjects/"), "ساختمان داده‌ها")
+        self.assertContains(self.client.get("/library/"), "کتابخانهٔ ویدیو")
+
+        task = {"title": "تمرین", "minutes": 30, "subject": self.subject.pk, "shamsi_day": "۱۴۰۳/۱۲/۳۰"}
+        self.client.post("/tasks/save/", task)
+        saved = Task.objects.get(title=task["title"])
+        self.assertEqual(saved.day, date(2025, 3, 20))
+        self.client.post("/tasks/save/", {**task, "id": saved.pk, "shamsi_day": "1404/1/1"})
+        response = self.client.get("/", {"shamsi_day": "۱۴۰۴/۱/۱"}, follow=True)
+        self.assertContains(response, task["title"])
+        self.assertEqual(response.context["day"], date(2025, 3, 21))
+        response = self.client.post("/tasks/save/", {**task, "shamsi_day": "۱۴۰۴/۱۲/۳۰"})
+        self.assertContains(response, "تاریخ شمسی معتبری", status_code=400)
+        self.assertEqual(Task.objects.filter(title=task["title"]).count(), 1)
+
+        start = datetime(2025, 3, 20, 21, 0, tzinfo=dt_timezone.utc)
+        Session.objects.create(subject=self.subject, start=start, end=start + timedelta(minutes=5), active=None)
+        self.assertContains(self.client.get(day_url), "۱ فروردین ۱۴۰۴، ۰۰:۳۰")
+        response = self.client.post("/language/", {"language": "en", "next": day_url}, follow=True)
+        self.assertContains(response, 'lang="en" dir="ltr"')
+        self.assertContains(response, 'value="2025-03-21"')
+        self.assertContains(response, task["title"])
 

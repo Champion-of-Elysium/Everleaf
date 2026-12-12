@@ -7,3 +7,33 @@
 @media(max-width:900px){.top{gap:16px}.personal{display:none}.stat{padding:14px;gap:9px}.columns{grid-template-columns:1.32fr 1fr}.panel{padding:18px}.stats{gap:10px}.hero:before{background:linear-gradient(90deg,#e6efdc 12%,#e6efdcdd 38%,transparent 85%)}}
 @media(max-width:680px){.top{flex-wrap:wrap;gap:4px;padding-top:12px}.brand{font-size:21px}nav{width:100%;padding:7px 0;justify-content:space-between}nav a{font-size:13px;padding:7px 9px}.stats{grid-template-columns:1fr 1fr}.columns{grid-template-columns:1fr}.hero{min-height:155px;background-position:65% center}.hero-copy{padding:21px}.hero:before{background:linear-gradient(90deg,#e6efdc 5%,#e6efdcdf 46%,#e6efdc22)}main.shell{padding-top:17px}.clock{font-size:52px}.stat strong{font-size:24px}.badge{width:36px;height:36px}.meta{flex-wrap:wrap;gap:6px}.panel{padding:17px}.stat h3{font-size:12px}summary span{float:none;display:block;margin-left:17px}.heading{gap:7px}h2{font-size:19px}}
 
+
+.language-switch { flex-shrink: 0; }
+.personal { margin-left: 0; margin-inline-start: auto; }
+.plan-date form { display: flex; align-items: center; gap: .5rem; }
+.plan-date input[name="shamsi_day"] { width: 7rem; background: white; text-align: center; }
+/* Vazir v30.1.0 by Saber Rastikerdar. License: fonts/vazir/OFL.txt. */
+@font-face {
+    font-family: "Vazir";
+    src: url("fonts/vazir/Vazir-Variable.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200D, U+FB50-FDFF, U+FE70-FEFF;
+}
+body { font-family: "Vazir", "DM Sans", "Segoe UI", sans-serif; }
+[dir="rtl"] body { font-family: "Vazir", Tahoma, "Segoe UI", sans-serif; }
+[dir="rtl"] :is(h1,h2,.eyebrow,.stat strong,.facts strong) { letter-spacing: normal; }
+[dir="rtl"] table { text-align: start; }
+[dir="rtl"] .hero { background-position: left center; }
+[dir="rtl"] .hero::before { transform: scaleX(-1); }
+[dir="rtl"] summary span { float: left; }
+[dir="rtl"] .facts > div { padding: 0; padding-inline-start: 22px; border: 0; border-inline-start: 1px solid var(--border); }
+[dir="rtl"] .facts > div:first-child { padding: 0; border: 0; }
+@media (max-width: 900px) { .language-switch { margin-inline-start: auto; } }
+@media (max-width: 680px) {
+    .top nav { order: 1; }
+    [dir="rtl"] summary span { float: none; margin: 0; margin-inline-start: 17px; }
+    .plan-date { flex-wrap: wrap; gap: .25rem; }
+}
+

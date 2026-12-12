@@ -1,0 +1,4 @@
+{% load planner_locale %}
+<input type="text" name="shamsi_day" dir="ltr" aria-label="تاریخ شمسی، سال/ماه/روز"
+       placeholder="۱۴۰۵/۰۱/۰۱" value="{{ day|plan_date:'input' }}" maxlength="10" required
+       pattern="[0-9۰-۹٠-٩]{4}/[0-9۰-۹٠-٩]{1,2}/[0-9۰-۹٠-٩]{1,2}" title="سال/ماه/روز، مانند ۱۴۰۵/۰۱/۰۱">

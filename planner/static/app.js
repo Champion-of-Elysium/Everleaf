@@ -17,7 +17,7 @@ if (dialog) {
     function openTask(task) {
         form.reset();
         form.elements.id.value = "";
-        document.querySelector("#task-heading").textContent = task ? "Edit task" : "Add task";
+        document.querySelector("#task-heading").textContent = task ? dialog.dataset.editLabel : dialog.dataset.add;
         remove.hidden = !task;
         if (task) {
             for (const field of ["id", "title", "subject", "minutes"]) {
@@ -31,20 +31,22 @@ if (dialog) {
     document.querySelector("[data-new]").onclick = () => openTask(null);
     document.querySelectorAll("[data-edit]").forEach(button => button.onclick = () => openTask(button.dataset));
     document.querySelector(".close").onclick = () => dialog.close();
-    remove.onclick = () => { if (confirm("Delete this task?")) deletion.requestSubmit(); };
+    remove.onclick = () => { if (confirm(dialog.dataset.deleteLabel)) deletion.requestSubmit(); };
 }
 const durations = document.querySelector("[name=durations]");
 if (durations) {
     const form = durations.form;
     form.addEventListener("input", () => durations.setCustomValidity(""));
     form.addEventListener("submit", event => {
-        const values = durations.value.split(",").map(value => value.trim());
+        const values = durations.value.split(/[,،]/).map(value => value.trim()
+            .replace(/[۰-۹]/g, digit => digit.charCodeAt(0) - 0x06F0)
+            .replace(/[٠-٩]/g, digit => digit.charCodeAt(0) - 0x0660));
         if (values.length !== Number(form.elements.count.value) || values.some(v => !/^\d+$/.test(v) || +v < 1 || +v > 1440)) {
             event.preventDefault();
-            durations.setCustomValidity("Enter one duration of 1–1440 minutes for each video.");
+            durations.setCustomValidity(durations.dataset.error);
             durations.reportValidity();
         }
     });
 }
-document.querySelectorAll("[data-confirm]").forEach(form => form.onsubmit = () => confirm("Remove this video?"));
+document.querySelectorAll("[data-confirm]").forEach(form => form.onsubmit = () => confirm(form.dataset.confirm));
 

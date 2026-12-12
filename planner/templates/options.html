@@ -1,1 +1,1 @@
-<option value="">Select a subject</option>{% for s in subjects %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endfor %}
+{% load i18n %}<option value="">{% translate 'Select a subject' %}</option>{% for s in subjects %}<option value="{{ s.pk }}">{% translate s.name %}</option>{% endfor %}

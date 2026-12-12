@@ -7,9 +7,10 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from .forms import TaskForm, VideoForm
+from .forms import ShamsiDayForm, TaskForm, VideoForm
 from .models import Session, Subject, Task, Video
 
 
@@ -17,11 +18,18 @@ def duration(seconds):
     hours, remainder = divmod(int(seconds), 3600)
     minutes = remainder // 60
     if hours:
-        return f"{hours}h {minutes:02}m"
-    return f"{minutes}m" if minutes or not seconds else f"{int(seconds)}s"
+        return _("%(hours)dh %(minutes)02dm") % {"hours": hours, "minutes": minutes}
+    if minutes or not seconds:
+        return _("%(minutes)dm") % {"minutes": minutes}
+    return _("%(seconds)ds") % {"seconds": int(seconds)}
 
 
 def dashboard(request):
+    if "shamsi_day" in request.GET:
+        selection = ShamsiDayForm(request.GET)
+        if not selection.is_valid():
+            return form_error(request, selection, "dashboard")
+        return day_redirect(selection.cleaned_data["shamsi_day"])
     today = timezone.localdate()
     try:
         day = date.fromisoformat(request.GET.get("day", today.isoformat()))
@@ -69,7 +77,13 @@ def day_redirect(day):
 @require_POST
 def save_task(request):
     obj = get_object_or_404(Task, pk=request.POST["id"]) if request.POST.get("id") else None
-    form = TaskForm(request.POST, instance=obj)
+    data = request.POST.copy()
+    if "shamsi_day" in data:
+        selection = ShamsiDayForm(data)
+        if not selection.is_valid():
+            return form_error(request, selection, "dashboard")
+        data["day"] = selection.cleaned_data["shamsi_day"].isoformat()
+    form = TaskForm(data, instance=obj)
     if not form.is_valid():
         return form_error(request, form, "dashboard")
     return day_redirect(form.save().day)

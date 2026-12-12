@@ -1,14 +1,23 @@
-{% load static %}<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{% block title %}Dashboard{% endblock %} · Everleaf</title>
-<meta name="description" content="Small steps. Lasting growth.">
+{% load static i18n %}{% get_current_language as lang %}<!doctype html>
+<html lang="{{ lang }}" dir="{% if lang == 'fa' %}rtl{% else %}ltr{% endif %}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{% translate 'Dashboard' %}{% endblock %} · Everleaf</title>
+<meta name="description" content="{% translate 'Small steps. Lasting growth.' %}">
 <link rel="icon" type="image/svg+xml" href="{% static 'everleaf.svg' %}">
 <link rel="stylesheet" href="{% static 'style.css' %}"><script src="{% static 'app.js' %}" defer></script></head>
-<body><header><div class="shell top"><a href="/" class="brand" aria-label="Everleaf home">
+<body><header><div class="shell top"><a href="/" class="brand" aria-label="{% translate 'Everleaf home' %}">
   <img src="{% static 'everleaf.svg' %}" width="42" height="42" alt="">
   <span class="flex flex-col leading-tight">Everleaf
-    <span class="text-xs font-normal tracking-normal text-[#536b58]">Small steps. Lasting growth.</span>
+    <span class="text-xs font-normal tracking-normal text-[#536b58]">{% translate 'Small steps. Lasting growth.' %}</span>
   </span>
 </a>
-<nav aria-label="Main navigation"><a href="/" {% if page == 'dashboard' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='grid' %}Dashboard</a><a href="/subjects/" {% if page == 'subjects' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='layers' %}Subjects</a><a href="/library/" {% if page == 'library' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='video' %}Video library</a></nav><span class="personal"><i></i> Personal workspace</span></div></header>
+<nav aria-label="{% translate 'Main navigation' %}"><a href="/" {% if page == 'dashboard' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='grid' %}{% translate 'Dashboard' %}</a><a href="/subjects/" {% if page == 'subjects' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='layers' %}{% translate 'Subjects' %}</a><a href="/library/" {% if page == 'library' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='video' %}{% translate 'Video library' %}</a></nav><span class="personal"><i></i> {% translate 'Personal workspace' %}</span>
+<form class="language-switch" method="post" action="{% url 'set_language' %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{% if back %}{% url back %}{% else %}{{ request.get_full_path }}{% endif %}">
+  {% if lang == 'fa' %}
+    <button class="outline" type="submit" lang="en" name="language" value="en">English</button>
+  {% else %}
+    <button class="outline" type="submit" lang="fa" name="language" value="fa">فارسی</button>
+  {% endif %}
+</form></div></header>
 <main class="shell">{% block content %}{% endblock %}</main></body></html>
