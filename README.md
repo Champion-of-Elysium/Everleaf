@@ -6,11 +6,11 @@ A personal study planner for the master's entrance exam, built with Django Templ
 
 ## Run with Docker
 
-From this folder, run `docker compose up -d --build` and open http://127.0.0.1:8001. Compose starts PostgreSQL 16, waits for it to be ready and runs Django migrations before starting the local development server. The first run creates the 12 subjects and three starter tasks.
+From this folder, run `docker compose up -d --build` and open http://127.0.0.1:8000. Compose starts PostgreSQL 16, waits for it to be ready and runs Django migrations before starting the local development server. The first run creates the 12 subjects and three starter tasks.
 
 Use `docker compose down` to stop the stack. Study records persist in the named PostgreSQL volume. Run `docker compose exec web python manage.py test` to test the app against a temporary PostgreSQL database.
 
-To change the browser port, set `WEB_PORT` in a project-root `.env` file. You can also set `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` there before the first start. PostgreSQL uses those values when it initializes the volume. The database is accessible only within the Compose network.
+You can set `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` in a project-root `.env` file before the first start. PostgreSQL uses those values when it initializes the volume. The database is accessible only within the Compose network.
 
 ## Run locally on Windows
 
