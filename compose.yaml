@@ -3,12 +3,16 @@ name: study-grove
 services:
   db:
     image: postgres:16
+    restart: unless-stopped
+
     environment: &database
       POSTGRES_DB: ${POSTGRES_DB:-study_grove}
       POSTGRES_USER: ${POSTGRES_USER:-study_grove}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-study_local}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Required}
+
     volumes:
       - postgres_data:/var/lib/postgresql/data
+
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 3s
@@ -17,15 +21,29 @@ services:
 
   web:
     build: .
+    restart: unless-stopped
+
     environment:
       <<: *database
+
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
+
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Required}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-0}
+      DJANGO_HTTPS: ${DJANGO_HTTPS:-0}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-everleaf.ir,www.everleaf.ir}
+
     ports:
       - "127.0.0.1:8000:8000"
+
+    volumes:
+      - handouts:/app/media
+
     depends_on:
       db:
         condition: service_healthy
 
 volumes:
   postgres_data:
+  handouts:
