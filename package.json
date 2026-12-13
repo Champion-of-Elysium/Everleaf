@@ -3,6 +3,7 @@
     "tailwindcss": "^3.4.17"
   },
   "scripts": {
-    "build": "tailwindcss -i assets/style.css -o planner/static/style.css --minify"
+    "build": "tailwindcss -i assets/style.css -o planner/static/style.css --minify",
+    "test:js": "node --test tests/library_completion.test.cjs"
   }
 }

@@ -124,14 +124,16 @@ def index(request, pk=None):
     content = package.items.all() if package else owned.filter(total=None)
     total_seconds = content.aggregate(seconds=Sum("duration_seconds"))["seconds"] or 0
     video_totals = content.filter(kind=LibraryItem.Kind.VIDEO, duration_seconds__isnull=False).values(
-        course=F("subject__name")
-    ).annotate(seconds=Sum("duration_seconds")).order_by("course")
+        item_name=Coalesce(
+            NullIf("section", Value("")), "subject__name", NullIf("title", Value("")), Value("")
+        )
+    ).annotate(seconds=Sum("duration_seconds")).order_by("item_name")
     return render(request, "library.html", {
         "page": "library", "package": package, "listing": items, "form": form,
         "edit_form": edit_form, "rows": rows, "sections": section_counts,
         "selected": selected, "listing_url": listing_url,
         "total_time": duration(total_seconds),
-        "video_totals": [(row["course"], duration(row["seconds"])) for row in video_totals],
+        "video_totals": [(row["item_name"], duration(row["seconds"])) for row in video_totals],
     })
 
 

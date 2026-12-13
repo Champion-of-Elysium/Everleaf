@@ -385,6 +385,9 @@ msgstr "حذف محتوا"
 msgid "Video time by course"
 msgstr "مدت ویدیوها به تفکیک درس"
 
+msgid "Video time by item"
+msgstr "مدت ویدیوها به تفکیک محتوا"
+
 msgid "Courses with tasks, study sessions or library items cannot be removed."
 msgstr "درسی که کار، زمان مطالعه یا محتوای کتابخانه دارد قابل حذف نیست."
 

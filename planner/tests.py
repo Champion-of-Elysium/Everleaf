@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
-from django.test import TestCase, TransactionTestCase, override_settings
+from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 from .models import Session, StudyProfile, Subject, Task, LibraryItem
 
@@ -160,7 +160,7 @@ class WorkspaceTests(TestCase):
         item.refresh_from_db()
         self.assertEqual(item.section, "Chapter one")
         self.assertIsNone(item.subject)
-        self.assertEqual(self.client.get(url).context["video_totals"], [(None, "15m")])
+        self.assertEqual(self.client.get(url).context["video_totals"], [("Chapter one", "15m")])
         self.client.post(url, {**data, "section": ""})
         item.refresh_from_db()
         self.assertEqual(item.section, "")
@@ -176,7 +176,13 @@ class WorkspaceTests(TestCase):
         package = LibraryItem.objects.create(owner=self.user, title="Course", total=1)
         item = LibraryItem.objects.create(owner=self.user, package=package, position=1)
         url = f"/library/package/{package.pk}/?section="
-        data = {"action": "completion", "item": item.pk, "done": "1"}
+        self.client = Client(enforce_csrf_checks=True)
+        self.client.force_login(self.user)
+        self.client.get(url)
+        data = {
+            "action": "completion", "item": item.pk, "done": "1",
+            "csrfmiddlewaretoken": self.client.cookies["csrftoken"].value,
+        }
         for _ in range(2):
             response = self.client.post(url, data, HTTP_ACCEPT="application/json")
             self.assertEqual(response.json(), {"done": True})
@@ -194,6 +200,27 @@ class WorkspaceTests(TestCase):
         self.assertEqual(self.client.post("/library/", {**data, "item": package.pk}).status_code, 404)
         item.refresh_from_db()
         self.assertFalse(item.done)
+
+    def test_video_totals_follow_item_sections_courses_and_titles(self):
+        package = LibraryItem.objects.create(owner=self.user, title="Lectures", total=6)
+        for position, metadata in enumerate([
+            {"section": "Data Structures", "duration_seconds": 180},
+            {"section": "Data Structures", "subject": self.subject, "duration_seconds": 42},
+            {"section": "Logic Circuits", "duration_seconds": 60},
+            {"subject": self.subject, "duration_seconds": 61},
+            {"title": "Introduction", "duration_seconds": 5},
+            {"section": "No duration"},
+        ], start=1):
+            LibraryItem.objects.create(owner=self.user, package=package, position=position, **metadata)
+        LibraryItem.objects.create(owner=self.user, title="Audio", kind="audio", duration_seconds=999)
+        other = User.objects.create_user(username="private-totals")
+        LibraryItem.objects.create(owner=other, section="Data Structures", duration_seconds=999)
+        expected = {"Data Structures": "3m 42s", "Logic Circuits": "1m", "Botany": "1m 1s", "Introduction": "5s"}
+        for url in (f"/library/package/{package.pk}/?section=Data+Structures", "/library/"):
+            response = self.client.get(url)
+            self.assertEqual(dict(response.context["video_totals"]), expected)
+            self.assertContains(response, "Video time by item")
+            self.assertNotContains(response, "No course")
 
     def test_library_duration_preserves_seconds_and_validates_time_parts(self):
         package = LibraryItem.objects.create(owner=self.user, title="Lectures", total=2)

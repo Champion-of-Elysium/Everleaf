@@ -103,9 +103,9 @@
   </section>
   {% if video_totals %}
     <section class="panel">
-      <h2>{% translate 'Video time by course' %}</h2>
+      <h2>{% translate 'Video time by item' %}</h2>
       {% for name, time in video_totals %}
-        <div class="entry"><span>{% if name %}{{ name|local_text }}{% else %}{% translate 'No course' %}{% endif %}</span><b>{{ time|digits }}</b></div>
+        <div class="entry"><span>{% if name %}{{ name|local_text }}{% else %}{% translate 'Unassigned' %}{% endif %}</span><b>{{ time|digits }}</b></div>
       {% endfor %}
     </section>
   {% endif %}

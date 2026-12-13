@@ -95,7 +95,7 @@ document.querySelectorAll(".material-check").forEach(form => {
         checkbox.disabled = true;
         error.hidden = true;
         try {
-            const response = await fetch(form.action, {
+            const response = await fetch(form.getAttribute("action"), {
                 method: "POST", body: data, headers: {Accept: "application/json"},
             });
             if (!response.ok) throw new Error("Completion was not saved");
