@@ -38,21 +38,21 @@ jobs:
           ssh-keygen -y -f ~/.ssh/id_ed25519 | ssh-keygen -lf -
 
       - name: Debug network connection
-              env:
-                HOST: ${{ secrets.SERVER_HOST }}
-              run: |
-                echo "Runner public IP:"
-                curl -4 -fsS --max-time 10 https://api.ipify.org || true
-                echo
+        env:
+          HOST: ${{ secrets.SERVER_HOST }}
+        run: |
+          echo "Runner public IP:"
+          curl -4 -fsS --max-time 10 https://api.ipify.org || true
+          echo
 
-                echo "Checking destination IP..."
-                test "$HOST" = "87.107.160.21"
+          echo "Checking destination IP..."
+          test "$HOST" = "87.107.160.21"
 
-                echo "Testing SSH port..."
-                nc -4 -zv -w 10 "$HOST" 22 || true
+          echo "Testing SSH port..."
+          nc -4 -zv -w 10 "$HOST" 22 || true
 
-                echo "Testing HTTP port..."
-                nc -4 -zv -w 10 "$HOST" 80 || true
+          echo "Testing HTTP port..."
+          nc -4 -zv -w 10 "$HOST" 80 || true
 
       - name: Deploy to VPS
         env:
