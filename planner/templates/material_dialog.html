@@ -1,0 +1,37 @@
+{% load i18n planner_locale %}
+<dialog id="material-dialog" aria-labelledby="edit-heading" data-back="{{ listing_url }}">
+  <div class="section-head">
+    <h2 id="edit-heading">
+      {% if edit_form.instance.total %}{% translate 'Edit package' %}
+      {% elif edit_form.instance.position %}{% translate 'Edit item' %} {{ edit_form.instance.display_number|digits }}
+      {% else %}{% translate 'Edit material' %}{% endif %}
+    </h2>
+    <a class="close" href="{{ listing_url }}" aria-label="{% translate 'Close dialog' %}">×</a>
+  </div>
+  <form class="fields" id="edit-material" method="post" enctype="multipart/form-data" data-kind="{{ edit_form.instance.kind }}">
+    {% csrf_token %}
+    {{ edit_form.non_field_errors }}
+    {% for field in edit_form %}
+      <div data-field="{{ field.name }}">
+        {{ field.label_tag }}{{ field }}
+        {% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
+        {% if field.name == 'handout' %}
+          <small>{% translate 'Up to 20 MB' %}</small>
+          {% if edit_form.instance.handout %}
+            <a class="file-link" href="{% url 'handout' edit_form.instance.pk %}">{{ edit_form.instance.filename }}</a>
+          {% endif %}
+        {% endif %}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <div class="dialog-actions">
+      <a href="{{ listing_url }}">{% translate 'Cancel' %}</a>
+      <button class="primary">{% translate 'Save changes' %}</button>
+    </div>
+  </form>
+  {% if not edit_form.instance.package_id or package.total > 1 %}
+    <form class="mt-4" action="{% url 'delete_item' edit_form.instance.pk %}" method="post" data-confirm="{% translate 'Delete this material and all its contents?' %}">
+      {% csrf_token %}<button class="text-btn">{% translate 'Delete material' %}</button>
+    </form>
+  {% endif %}
+</dialog>

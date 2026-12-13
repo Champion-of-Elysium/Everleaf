@@ -50,20 +50,81 @@ if (dialog) {
     document.querySelector(".close").onclick = () => dialog.close();
     remove.onclick = () => { if (confirm(dialog.dataset.deleteLabel)) deletion.requestSubmit(); };
 }
-const durations = document.querySelector("[name=durations]");
-if (durations) {
-    const form = durations.form;
-    form.addEventListener("input", () => durations.setCustomValidity(""));
-    form.addEventListener("submit", event => {
-        const values = durations.value.split(/[,،]/).map(value => value.trim()
-            .replace(/[۰-۹]/g, digit => digit.charCodeAt(0) - 0x06F0)
-            .replace(/[٠-٩]/g, digit => digit.charCodeAt(0) - 0x0660));
-        if (values.length !== Number(form.elements.count.value) || values.some(v => !/^\d+$/.test(v) || +v < 1 || +v > 1440)) {
-            event.preventDefault();
-            durations.setCustomValidity(durations.dataset.error);
-            durations.reportValidity();
+const creation = document.querySelector("#create-material");
+if (creation) {
+    const group = document.querySelector("#package-rows");
+    const format = creation.elements.format;
+    if (format) {
+        const syncFormat = () => {
+            group.hidden = group.disabled = format.value !== "package";
+        };
+        format.addEventListener("change", syncFormat);
+        syncFormat();
+    }
+
+    const rows = document.querySelector("#item-rows");
+    const total = creation.elements.namedItem("items-TOTAL_FORMS");
+    const template = document.querySelector("#empty-row");
+    document.querySelector("#add-item").addEventListener("click", () => {
+        rows.insertAdjacentHTML("beforeend", template.innerHTML.replaceAll("__prefix__", total.value));
+        total.value = rows.children.length;
+        rows.lastElementChild.querySelector("input").focus();
+    });
+    rows.addEventListener("click", event => {
+        if (!event.target.matches(".remove-row")) return;
+        event.target.closest(".package-row").remove();
+        Array.from(rows.children).forEach((row, index) => {
+            row.querySelectorAll("input, label").forEach(element => {
+                for (const attr of ["id", "for", "name", "aria-describedby"]) {
+                    if (element.hasAttribute(attr)) {
+                        element.setAttribute(attr, element.getAttribute(attr).replace(/items-\d+-/, "items-" + index + "-"));
+                    }
+                }
+            });
+        });
+        total.value = rows.children.length;
+    });
+}
+
+const materialDialog = document.querySelector("#material-dialog");
+document.querySelectorAll(".material-check").forEach(form => {
+    const checkbox = form.elements.done;
+    checkbox.addEventListener("change", async () => {
+        const data = new FormData(form);
+        const error = document.querySelector("#completion-error");
+        checkbox.disabled = true;
+        error.hidden = true;
+        try {
+            const response = await fetch(form.action, {
+                method: "POST", body: data, headers: {Accept: "application/json"},
+            });
+            if (!response.ok) throw new Error("Completion was not saved");
+            const saved = await response.json();
+            checkbox.checked = saved.done;
+        } catch {
+            checkbox.checked = !checkbox.checked;
+            error.hidden = false;
+        } finally {
+            checkbox.disabled = false;
         }
     });
+});
+if (materialDialog) {
+    const form = document.querySelector("#edit-material");
+    function syncMetadata() {
+        const kind = form.elements.kind?.value || form.dataset.kind;
+        for (const name of ["duration_seconds", "pages"]) {
+            const group = form.querySelector(`[data-field="${name}"]`);
+            if (!group) continue;
+            const types = name === "duration_seconds" ? ["video", "audio", "other"] : ["book", "document", "other"];
+            group.hidden = !types.includes(kind);
+            group.querySelectorAll("input").forEach(field => { field.disabled = group.hidden; });
+        }
+    }
+    form.addEventListener("change", syncMetadata);
+    syncMetadata();
+    materialDialog.addEventListener("cancel", () => window.location.replace(materialDialog.dataset.back));
+    materialDialog.showModal();
 }
 document.querySelectorAll("[data-confirm]").forEach(form => form.onsubmit = () => confirm(form.dataset.confirm));
 

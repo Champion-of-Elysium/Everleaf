@@ -1,9 +1,12 @@
 from datetime import date, datetime, timedelta, timezone as dt_timezone
 from unittest.mock import patch
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
-from .models import Session, StudyProfile, Subject, Task, Video
+from .models import Session, StudyProfile, Subject, Task, LibraryItem
 
 
 class WorkspaceTests(TestCase):
@@ -43,16 +46,237 @@ class WorkspaceTests(TestCase):
         self.assertEqual(Session.objects.get().end, session.end)
         self.assertContains(self.client.get("/subjects/"), "1h 03m")
 
-    def test_video_count_and_totals(self):
-        data = {"subject": self.subject.pk, "title": "Trees", "count": 2, "durations": "25"}
-        self.assertEqual(self.client.post("/videos/add/", data).status_code, 400)
-        self.assertFalse(Video.objects.exists())
-        response = self.client.post("/videos/add/", {**data, "durations": "25, 45"}, follow=True)
+    def test_package_sections_and_totals(self):
+        page = self.client.get("/library/")
+        for name in ("total", "handout", "minutes", "pages"):
+            self.assertNotContains(page, f'name="{name}"')
+        data = {
+            "kind": "video", "format": "package", "title": "Master videos", "note": "Watch weekly",
+            "items-TOTAL_FORMS": 2, "items-INITIAL_FORMS": 0,
+            "items-0-name": "Introduction", "items-0-quantity": 1,
+            "items-1-name": "Lecture", "items-1-quantity": 999,
+        }
+        self.client.post("/library/", {**data, "items-1-quantity": 10000})
+        self.assertFalse(LibraryItem.objects.exists())
+        self.client.post("/library/", data)
+        package = LibraryItem.objects.get(total=1000)
+        url = f"/library/package/{package.pk}/"
+        self.assertEqual(package.items.count(), 1000)
+        self.assertEqual(package.note, "Watch weekly")
+        self.assertEqual(len(self.client.get(url).context["listing"]), 1)
+        self.assertEqual(len(self.client.get(url, {"section": "Lecture"}).context["listing"]), 999)
+        self.assertEqual(package.items.get(position=1).title, "Introduction")
+        self.assertNotContains(self.client.get(url), "Assign a section")
+        package.items.filter(position__in=[101, 102]).update(section="Math")
+        for position, minutes in ((101, 25), (102, 45)):
+            item = package.items.get(position=position)
+            self.client.post(f"{url}?edit={item.pk}", {"duration_seconds_minutes": minutes})
+        response = self.client.get(url, {"section": "Math"})
+        self.assertEqual(len(response.context["listing"]), 2)
         self.assertContains(response, "1h 10m")
         self.assertContains(self.client.get("/"), "1h 10m")
-        self.client.post(f"/videos/{Video.objects.first().pk}/delete/")
-        self.assertContains(self.client.get("/library/"), "45m")
+        self.assertContains(self.client.get("/library/"), "01:10:00")
+        self.client.post(url, {
+            "items-TOTAL_FORMS": 1, "items-INITIAL_FORMS": 0,
+            "items-0-name": self.subject.name, "items-0-quantity": 1,
+        })
+        last = package.items.get(position=1001)
+        self.assertEqual(last.subject, self.subject)
+        self.client.post(f"/library/{package.items.get(position=100).pk}/delete/")
+        package.refresh_from_db()
+        self.assertEqual(package.total, 1000)
+        self.assertEqual(package.items.get(position=100).duration_seconds, 1500)
+        self.assertEqual(package.items.get(position=1000).pk, last.pk)
+        self.client.post(f"/library/{package.pk}/delete/")
+        self.assertFalse(LibraryItem.objects.exists())
 
+    def test_package_metadata_only_updates_title_and_notes(self):
+        package = LibraryItem.objects.create(owner=self.user, title="Course", total=2, subject=self.subject)
+        url = f"/library/?edit={package.pk}"
+        form = self.client.get(url).context["edit_form"]
+        self.assertEqual(list(form.fields), ["title", "note"])
+        self.client.post(url, {
+            "title": "New title", "note": "New notes", "kind": "book",
+            "section": "New section", "pages": 10, "subject": "", "total": 50,
+        })
+        package.refresh_from_db()
+        self.assertEqual((package.title, package.note), ("New title", "New notes"))
+        self.assertEqual((package.kind, package.total, package.subject), ("video", 2, self.subject))
+        self.assertEqual(package.section, "")
+        self.assertIsNone(package.pages)
+
+    def test_package_tabs_number_each_section_independently(self):
+        data = {
+            "kind": "video", "format": "package", "title": "Lectures",
+            "items-TOTAL_FORMS": 2, "items-INITIAL_FORMS": 0,
+            "items-0-name": "First course", "items-0-quantity": 35,
+            "items-1-name": "Second course", "items-1-quantity": 3,
+        }
+        self.client.post("/library/", data)
+        package = LibraryItem.objects.get(total=38)
+        url = f"/library/package/{package.pk}/"
+        response = self.client.get(url)
+        self.assertEqual(response.context["selected"], "First course")
+        self.assertEqual([item.display_number for item in response.context["listing"]], list(range(1, 36)))
+        self.assertNotContains(response, 'class="library-pages"')
+        self.assertNotContains(response, "All ·")
+        self.assertContains(response, '<span class="pill">Video</span>')
+        response = self.client.get(url, {"section": "First course", "page": 2})
+        self.assertEqual([item.display_number for item in response.context["listing"]], list(range(1, 36)))
+        item = package.items.get(position=37)
+        item.title, item.duration_seconds = "Metadata title", 1500
+        item.save()
+        response = self.client.get(url, {"section": "Second course"})
+        self.assertEqual([entry.display_number for entry in response.context["listing"]], [1, 2, 3])
+        self.assertContains(response, f'<span class="material-number" id="title-{item.pk}">2</span>')
+        self.assertContains(response, '<span class="pill duration-tag" dir="ltr">00:25:00</span>')
+        self.assertNotContains(response, "Metadata title")
+        self.assertNotContains(response, f'for="done-{item.pk}"')
+        modal = self.client.get(url, {"section": "Second course", "edit": item.pk})
+        self.assertEqual(modal.context["edit_form"].instance.display_number, 2)
+        first = package.items.get(position=36)
+        self.client.post(f"/library/{first.pk}/delete/")
+        response = self.client.get(url, {"section": "Second course"})
+        self.assertEqual([entry.display_number for entry in response.context["listing"]], [1, 2])
+        response = self.client.post(url, {
+            "items-TOTAL_FORMS": 1, "items-INITIAL_FORMS": 0,
+            "items-0-name": "Second course", "items-0-quantity": 2,
+        }, follow=True)
+        self.assertEqual(response.context["selected"], "Second course")
+        self.assertEqual([entry.display_number for entry in response.context["listing"]], [1, 2, 3, 4])
+        response = self.client.get(url, {"section": "Missing section"})
+        self.assertEqual(response.context["selected"], "First course")
+
+    def test_course_can_be_replaced_with_section_and_cleared(self):
+        item = LibraryItem.objects.create(owner=self.user, title="Lesson", subject=self.subject)
+        url = f"/library/?edit={item.pk}"
+        data = {"kind": "video", "title": "Lesson", "duration_seconds_minutes": 15}
+        self.client.post(url, {**data, "section": "  botany  "})
+        item.refresh_from_db()
+        self.assertEqual((item.subject, item.section), (self.subject, "Botany"))
+        self.assertContains(self.client.get(url), 'value="Botany"')
+        self.assertNotIn("subject", self.client.get(url).context["edit_form"].fields)
+        self.client.post(url, {**data, "section": "Chapter one"})
+        item.refresh_from_db()
+        self.assertEqual(item.section, "Chapter one")
+        self.assertIsNone(item.subject)
+        self.assertEqual(self.client.get(url).context["video_totals"], [(None, "15m")])
+        self.client.post(url, {**data, "section": ""})
+        item.refresh_from_db()
+        self.assertEqual(item.section, "")
+        self.assertIsNone(item.subject)
+        other = User.objects.create_user(username="other-course-owner")
+        foreign = other.subject_set.create(name="Private course")
+        self.client.post(url, {**data, "section": foreign.name, "subject": foreign.pk})
+        item.refresh_from_db()
+        self.assertEqual(item.section, foreign.name)
+        self.assertIsNone(item.subject)
+
+    def test_library_completion_persists_and_is_owned(self):
+        package = LibraryItem.objects.create(owner=self.user, title="Course", total=1)
+        item = LibraryItem.objects.create(owner=self.user, package=package, position=1)
+        url = f"/library/package/{package.pk}/?section="
+        data = {"action": "completion", "item": item.pk, "done": "1"}
+        for _ in range(2):
+            response = self.client.post(url, data, HTTP_ACCEPT="application/json")
+            self.assertEqual(response.json(), {"done": True})
+        item.refresh_from_db()
+        self.assertTrue(item.done)
+        self.assertContains(self.client.get(url), f'id="done-{item.pk}" aria-labelledby="title-{item.pk}" checked')
+        self.assertRedirects(self.client.post(url, {**data, "done": ""}), url)
+        item.refresh_from_db()
+        self.assertFalse(item.done)
+        self.assertEqual(self.client.post("/library/", data).status_code, 404)
+        other = User.objects.create_user(username="other-reader")
+        StudyProfile.objects.create(user=other, purpose="Read", goal="Study")
+        self.client.force_login(other)
+        self.assertEqual(self.client.post(url, data).status_code, 404)
+        self.assertEqual(self.client.post("/library/", {**data, "item": package.pk}).status_code, 404)
+        item.refresh_from_db()
+        self.assertFalse(item.done)
+
+    def test_library_duration_preserves_seconds_and_validates_time_parts(self):
+        package = LibraryItem.objects.create(owner=self.user, title="Lectures", total=2)
+        item = LibraryItem.objects.create(owner=self.user, package=package, position=1, subject=self.subject)
+        LibraryItem.objects.create(owner=self.user, package=package, position=2, subject=self.subject, duration_seconds=59)
+        url = f"/library/package/{package.pk}/?edit={item.pk}"
+        data = {"duration_seconds_hours": 1, "duration_seconds_minutes": 2, "duration_seconds_seconds": 3}
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        item.refresh_from_db()
+        self.assertEqual(item.duration_seconds, 3723)
+        response = self.client.get(url)
+        self.assertContains(response, 'name="duration_seconds_hours" value="1"')
+        self.assertContains(response, 'name="duration_seconds_minutes" value="2"')
+        self.assertContains(response, 'name="duration_seconds_seconds" value="3"')
+        self.assertContains(response, "01:02:03")
+        self.assertEqual(response.context["total_time"], "1h 03m 2s")
+        self.assertEqual(response.context["video_totals"], [("Botany", "1h 03m 2s")])
+        self.assertContains(self.client.get("/"), "1h 03m 2s")
+        self.assertContains(self.client.get("/library/"), "01:03:02")
+        for invalid in (
+            {"duration_seconds_minutes": 60}, {"duration_seconds_seconds": 60},
+            {"duration_seconds_hours": -1}, {"duration_seconds_seconds": "1.5"},
+            {"duration_seconds_hours": 0},
+        ):
+            response = self.client.post(url, invalid)
+            self.assertIn("duration_seconds", response.context["edit_form"].errors)
+            item.refresh_from_db()
+            self.assertEqual(item.duration_seconds, 3723)
+        self.client.post(url, {"duration_seconds_hours": 27, "duration_seconds_seconds": 5})
+        item.refresh_from_db()
+        self.assertEqual(item.duration_seconds, 97205)
+        self.assertContains(self.client.get(url), "27:00:05")
+        self.client.post(url, {"duration_seconds_seconds": "۵"})
+        item.refresh_from_db()
+        self.assertEqual(item.duration_seconds, 5)
+        self.client.post(url, {"duration_seconds_hours": "", "duration_seconds_minutes": "", "duration_seconds_seconds": ""})
+        item.refresh_from_db()
+        self.assertIsNone(item.duration_seconds)
+
+    @override_settings(STORAGES={"default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
+                               "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}})
+    def test_material_metadata_and_private_handouts(self):
+        self.client.post("/library/", {"kind": "book", "format": "single", "title": "Trees", "pages": 120})
+        book = LibraryItem.objects.get()
+        self.assertIsNone(book.pages)
+        edit = f"/library/?edit={book.pk}"
+        modal = self.client.get(edit)
+        self.assertContains(modal, '<dialog id="material-dialog"')
+        self.assertContains(modal, 'value="Trees"')
+        self.assertContains(modal, 'value="book" selected')
+        self.assertNotContains(modal, "This field is required.")
+        self.client.post(edit, {"title": "Trees", "kind": "book", "pages": 120})
+        self.assertContains(self.client.get("/library/"), "120 pages")
+        self.client.post("/library/", {
+            "kind": "video", "format": "package", "title": "Course",
+            "items-TOTAL_FORMS": 1, "items-INITIAL_FORMS": 0,
+            "items-0-name": "Intro", "items-0-quantity": 2,
+        })
+        item = LibraryItem.objects.get(position=1)
+        item.title = "Existing title"
+        item.subject = self.subject
+        item.save()
+        url = f"/library/package/{item.package_id}/?edit={item.pk}"
+        form = self.client.get(url).context["edit_form"]
+        self.assertNotIn("title", form.fields)
+        self.assertNotIn("section", form.fields)
+        upload = SimpleUploadedFile("lecture.pdf", b"private handout")
+        data = {"title": "Lesson", "section": "Plants", "duration_seconds_minutes": 42, "note": "Review", "handout": upload}
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        item.refresh_from_db()
+        self.assertEqual((item.title, item.duration_seconds, item.note, item.section), ("Existing title", 2520, "Review", "Intro"))
+        self.assertEqual(item.subject, self.subject)
+        self.assertContains(self.client.get(url), "lecture.pdf")
+        download = f"/library/{item.pk}/handout/"
+        self.assertEqual(b"".join(self.client.get(download).streaming_content), b"private handout")
+        other = User.objects.create_user(username="visitor")
+        StudyProfile.objects.create(user=other, purpose="Study", goal="Read")
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(download).status_code, 404)
+        self.assertEqual(self.client.post(url, {"title": "Changed"}).status_code, 404)
+        self.client.force_login(self.user)
+        self.client.post(url, {"title": "Lesson", "remove_file": "on"})
+        self.assertEqual(self.client.get(download).status_code, 404)
 
     @patch("planner.translation.translate_phrase")
     def test_saved_text_follows_language_without_replacing_originals(self, translate):
@@ -60,7 +284,7 @@ class WorkspaceTests(TestCase):
         self.subject.focus = "Plant biology"
         self.subject.save()
         Task.objects.create(subject=self.subject, title="Read chapter", minutes=10, day=timezone.localdate())
-        Video.objects.create(subject=self.subject, title="Training 2", minutes=15)
+        LibraryItem.objects.create(owner=self.user, subject=self.subject, title="Training 2", duration_seconds=900)
         self.client.post("/language/", {"language": "fa", "next": "/"})
         page = self.client.get("/")
         self.assertContains(page, ">en_fa(Botany)</option>")
@@ -86,7 +310,7 @@ class WorkspaceTests(TestCase):
         self.assertContains(response, 'value="۱۴۰۴/۰۱/۰۱"')
         self.assertContains(response, "افزودن کار")
         self.assertContains(self.client.get("/subjects/"), "Botany")
-        self.assertContains(self.client.get("/library/"), "کتابخانهٔ ویدیو")
+        self.assertContains(self.client.get("/library/"), "کتابخانه")
 
         task = {"title": "تمرین", "minutes": 30, "subject": self.subject.pk, "shamsi_day": "۱۴۰۳/۱۲/۳۰"}
         self.client.post("/tasks/save/", task)
@@ -113,7 +337,7 @@ class WorkspaceTests(TestCase):
         StudyProfile.objects.create(user=other, purpose="Reading", goal="A chapter a day")
         course = other.subject_set.create(name="Private course")
         task = Task.objects.create(subject=course, title="Private task", day=timezone.localdate(), minutes=30)
-        video = Video.objects.create(subject=course, title="Private video", minutes=50)
+        video = LibraryItem.objects.create(owner=other, subject=course, title="Private video", duration_seconds=3000)
         running = other.session_set.create(subject=course, start=timezone.now())
         for path in ["/", "/subjects/", "/library/", "/setup/"]:
             page = self.client.get(path)
@@ -121,16 +345,38 @@ class WorkspaceTests(TestCase):
             self.assertNotContains(page, "Private task")
             self.assertNotContains(page, "Private video")
         self.assertEqual(self.client.post(f"/tasks/{task.pk}/delete/").status_code, 404)
-        self.assertEqual(self.client.post(f"/videos/{video.pk}/delete/").status_code, 404)
+        self.assertEqual(self.client.post(f"/library/{video.pk}/delete/").status_code, 404)
         self.assertEqual(self.client.post("/timer/start/", {"subject": course.pk}).status_code, 404)
         self.client.post(f"/timer/{running.pk}/stop/")
         self.client.post("/timer/start/", {"subject": self.subject.pk})
         self.assertEqual(Session.objects.filter(end=None).count(), 2)
         data = {"subject": course.pk, "title": "Test", "minutes": 10, "day": timezone.localdate()}
         self.assertEqual(self.client.post("/tasks/save/", data).status_code, 400)
-        self.assertEqual(self.client.post("/videos/add/", {**data, "count": 1, "durations": "5"}).status_code, 400)
+        own = LibraryItem.objects.create(owner=self.user, title="Personal video")
+        self.client.post(f"/library/?edit={own.pk}", {**data, "kind": "video"})
+        own.refresh_from_db()
+        self.assertIsNone(own.subject_id)
         self.assertEqual(Task.objects.count(), 1)
-        self.assertEqual(Video.objects.count(), 1)
+        self.assertEqual(LibraryItem.objects.count(), 2)
+
+
+class LibraryDurationMigrationTests(TransactionTestCase):
+    def test_existing_minutes_are_converted_without_losing_values(self):
+        previous = [("planner", "0008_libraryitem_done")]
+        latest = [("planner", "0009_library_duration_seconds")]
+        executor = MigrationExecutor(connection)
+        executor.migrate(previous)
+        self.addCleanup(lambda: MigrationExecutor(connection).migrate(latest))
+        old_apps = executor.loader.project_state(previous).apps
+        owner = old_apps.get_model("auth", "User").objects.create(username="duration-migration")
+        old_items = old_apps.get_model("planner", "LibraryItem")
+        for title, minutes in (("Short", 90), ("Long", 2147483647), ("Unset", None)):
+            old_items.objects.create(owner_id=owner.pk, title=title, minutes=minutes)
+        executor = MigrationExecutor(connection)
+        executor.migrate(latest)
+        self.assertEqual(dict(LibraryItem.objects.values_list("title", "duration_seconds")), {
+            "Short": 5400, "Long": 128849018820, "Unset": None,
+        })
 
 
 class AccountTests(TestCase):

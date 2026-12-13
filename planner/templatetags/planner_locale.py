@@ -17,7 +17,18 @@ def local_text(value):
 
 @register.filter
 def digits(value):
+    if value is None:
+        return ""
     return str(value).translate(DIGITS) if get_language() == "fa" else value
+
+
+@register.filter
+def duration_clock(value):
+    if value is None:
+        return ""
+    hours, remainder = divmod(int(value), 3600)
+    minutes, seconds = divmod(remainder, 60)
+    return digits(f"{hours:02}:{minutes:02}:{seconds:02}")
 
 
 @register.filter

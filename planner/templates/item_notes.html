@@ -1,0 +1,3 @@
+{% load i18n planner_locale %}
+{% if item.note %}<details class="item-note"><summary>{% translate 'Notes' %}</summary><p dir="auto">{{ item.note }}</p></details>{% endif %}
+{% if item.handout %}<a class="file-link" href="{% url 'handout' item.pk %}">{% translate 'Handout' %} · {{ item.filename }}</a>{% endif %}

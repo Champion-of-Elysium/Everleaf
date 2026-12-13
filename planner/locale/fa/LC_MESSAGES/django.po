@@ -16,9 +16,6 @@ msgstr "صفحهٔ اصلی اورلیف"
 msgid "Main navigation"
 msgstr "منوی اصلی"
 
-msgid "Video library"
-msgstr "کتابخانهٔ ویدیو"
-
 msgid "Personal workspace"
 msgstr "فضای مطالعهٔ من"
 
@@ -112,9 +109,6 @@ msgstr "ویرایش کار"
 msgid "Delete this task?"
 msgstr "این کار حذف شود؟"
 
-msgid "Remove this video?"
-msgstr "این ویدیو حذف شود؟"
-
 msgid "Check your entry"
 msgstr "اطلاعات واردشده را بررسی کنید"
 
@@ -124,38 +118,11 @@ msgstr "بازگشت به فضای مطالعه"
 msgid "STUDY MATERIALS"
 msgstr "منابع مطالعه"
 
-msgid "videos"
-msgstr "ویدیو"
-
 msgid "Remove"
 msgstr "حذف"
 
-msgid "No videos added yet."
-msgstr "هنوز ویدیویی ثبت نشده است."
-
-msgid "Add videos"
-msgstr "افزودن ویدیو"
-
-msgid "Lesson or series title"
-msgstr "عنوان ویدیو یا مجموعه"
-
-msgid "Number of videos"
-msgstr "تعداد ویدیوها"
-
-msgid "Duration of each video (minutes)"
-msgstr "مدت هر ویدیو (دقیقه)"
-
-msgid "e.g. 25, 30, 45"
-msgstr "مثلاً ۲۵، ۳۰، ۴۵"
-
-msgid "Enter one whole number per video, separated by commas."
-msgstr "مدت هر ویدیو را به دقیقه وارد کنید و عددها را با ویرگول جدا کنید."
-
 msgid "Add to library"
 msgstr "افزودن به کتابخانه"
-
-msgid "Enter one duration of 1–1440 minutes per video, separated by commas."
-msgstr "برای هر ویدیو یک عدد بین ۱ تا ۱۴۴۰ دقیقه وارد کنید و عددها را با ویرگول جدا کنید."
 
 msgid "Enter a valid Shamsi date in YYYY/MM/DD format."
 msgstr "تاریخ شمسی معتبری به صورت سال/ماه/روز وارد کنید، مانند ۱۴۰۵/۰۱/۰۱."
@@ -192,12 +159,6 @@ msgstr "هدف من"
 
 msgid "Edit plan"
 msgstr "ویرایش برنامه"
-
-msgid "Videos by course"
-msgstr "ویدیوها به تفکیک درس"
-
-msgid "Keep track of lesson lengths across your courses."
-msgstr "مدت ویدیوهای هر درس را اینجا ببینید."
 
 msgid "Log in"
 msgstr "ورود"
@@ -277,5 +238,203 @@ msgstr "ورود به داشبورد"
 msgid "Give each course a different name."
 msgstr "برای هر درس نام متفاوتی انتخاب کنید."
 
-msgid "Courses with tasks, study sessions or videos cannot be removed."
-msgstr "درسی که کار، زمان مطالعه یا ویدیو دارد قابل حذف نیست."
+msgid "Library"
+msgstr "کتابخانه"
+
+msgid "Content type"
+msgstr "نوع محتوا"
+
+msgid "Video"
+msgstr "ویدیو"
+
+msgid "Book"
+msgstr "کتاب"
+
+msgid "Audio"
+msgstr "فایل صوتی"
+
+msgid "Document"
+msgstr "سند"
+
+msgid "Other"
+msgstr "سایر"
+
+msgid "Format"
+msgstr "نوع مجموعه"
+
+msgid "Single"
+msgstr "تکی"
+
+msgid "Package"
+msgstr "بسته"
+
+msgid "Duration (minutes)"
+msgstr "مدت (دقیقه)"
+
+msgid "Pages"
+msgstr "تعداد صفحات"
+
+msgid "Title"
+msgstr "عنوان"
+
+msgid "Section"
+msgstr "بخش"
+
+msgid "Notes"
+msgstr "یادداشت‌ها"
+
+msgid "Handout"
+msgstr "جزوه"
+
+msgid "No course"
+msgstr "بدون درس"
+
+msgid "Remove handout"
+msgstr "حذف جزوه"
+
+msgid "Choose a file up to 20 MB."
+msgstr "فایلی با حجم حداکثر ۲۰ مگابایت انتخاب کنید."
+
+msgid "Section name"
+msgstr "نام بخش"
+
+msgid "From item"
+msgstr "از شماره"
+
+msgid "To item"
+msgstr "تا شماره"
+
+msgid "Keep current courses"
+msgstr "حفظ درس‌های فعلی"
+
+msgid "Durations in minutes (optional)"
+msgstr "مدت‌ها به دقیقه (اختیاری)"
+
+msgid "Choose a valid range within this package."
+msgstr "بازه‌ای معتبر در این بسته انتخاب کنید."
+
+msgid "Enter one duration of 1–1440 minutes per item, separated by commas."
+msgstr "برای هر مورد یک عدد بین ۱ تا ۱۴۴۰ دقیقه وارد کنید و عددها را با ویرگول جدا کنید."
+
+msgid "Back to library"
+msgstr "بازگشت به کتابخانه"
+
+msgid "items"
+msgstr "مورد"
+
+msgid "Total duration"
+msgstr "مدت کل"
+
+msgid "Package contents"
+msgstr "محتوای بسته"
+
+msgid "My materials"
+msgstr "منابع من"
+
+msgid "Edit package"
+msgstr "ویرایش بسته"
+
+msgid "All"
+msgstr "همه"
+
+msgid "Unassigned"
+msgstr "بدون بخش"
+
+msgid "pages"
+msgstr "صفحه"
+
+msgid "Open"
+msgstr "باز کردن"
+
+msgid "No items here yet."
+msgstr "هنوز محتوایی در این بخش ثبت نشده است."
+
+msgid "Previous"
+msgstr "قبلی"
+
+msgid "Next"
+msgstr "بعدی"
+
+msgid "Assign a section"
+msgstr "بخش‌بندی محتوا"
+
+msgid "Choose a range to set or replace its section name."
+msgstr "برای تعیین یا تغییر بخش، بازهٔ شماره‌ها را انتخاب کنید."
+
+msgid "One number per item, separated by commas."
+msgstr "برای هر مورد یک عدد وارد کنید و عددها را با ویرگول جدا کنید."
+
+msgid "Assign section"
+msgstr "ثبت بخش"
+
+msgid "Edit material"
+msgstr "ویرایش محتوا"
+
+msgid "Add material"
+msgstr "افزودن محتوا"
+
+msgid "Up to 20 MB"
+msgstr "حداکثر ۲۰ مگابایت"
+
+msgid "Delete this material and all its contents?"
+msgstr "این منبع و تمام محتوای آن حذف شود؟"
+
+msgid "Delete material"
+msgstr "حذف محتوا"
+
+msgid "Video time by course"
+msgstr "مدت ویدیوها به تفکیک درس"
+
+msgid "Courses with tasks, study sessions or library items cannot be removed."
+msgstr "درسی که کار، زمان مطالعه یا محتوای کتابخانه دارد قابل حذف نیست."
+
+msgid "Add item"
+msgstr "افزودن مورد"
+
+msgid "Add items"
+msgstr "افزودن موارد"
+
+msgid "Edit item"
+msgstr "ویرایش مورد"
+
+msgid "Course, chapter or item"
+msgstr "نام درس، فصل یا محتوا"
+
+msgid "Quantity"
+msgstr "تعداد"
+
+msgid "Use a quantity above one to create a section of numbered items."
+msgstr "برای ساخت یک بخش با موارد شماره‌دار، تعداد را بیشتر از یک وارد کنید."
+
+msgid "Add to package"
+msgstr "افزودن به بسته"
+
+msgid "A package can contain up to 10,000 items."
+msgstr "هر بسته می‌تواند حداکثر ۱۰٬۰۰۰ مورد داشته باشد."
+
+msgid "Course or section"
+msgstr "درس یا بخش"
+
+msgid "Choose a course or enter a section name."
+msgstr "یک درس انتخاب کنید یا نام بخش را وارد کنید."
+
+msgid "Edit metadata"
+msgstr "ویرایش اطلاعات"
+
+msgid "Could not save completion. Please try again."
+msgstr "وضعیت تکمیل ذخیره نشد. دوباره تلاش کنید."
+
+msgid "Duration"
+msgstr "مدت زمان"
+
+msgid "Hours"
+msgstr "ساعت"
+
+msgid "Seconds"
+msgstr "ثانیه"
+
+msgid "Hours : minutes : seconds"
+msgstr "ساعت : دقیقه : ثانیه"
+
+msgid "Enter a duration greater than zero."
+msgstr "مدت زمانی بیشتر از صفر وارد کنید."

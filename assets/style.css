@@ -49,7 +49,7 @@
 .setup-wrap .hero h1 { font-size: clamp(28px, 4vw, 40px); }
 .setup-form { padding: clamp(18px, 4vw, 32px); }
 .setup-field { margin-bottom: 20px; }
-.setup-field textarea {
+.setup-field textarea, #edit-material textarea, #create-material textarea {
     width: 100%; padding: 9px 10px; border: 1px solid #cad6ca;
     border-radius: 7px; color: #344b3b; resize: vertical;
 }
@@ -61,6 +61,59 @@
 .goal-panel, .course-entry, .task-copy, .entry, .hero-copy, summary { overflow-wrap: anywhere; }
 .course-entry strong { flex-shrink: 0; }
 .course-entry small { margin-top: 4px; }
+.library-layout { grid-template-columns: minmax(0, 1.65fr) minmax(310px, 1fr); }
+.library-list .section-head { margin-bottom: 14px; }
+.material-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); align-items: start; }
+.package-material-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.material {
+    display: flex; align-items: flex-start; gap: 8px;
+    margin: 10px; min-width: 0;
+}
+.material-check { flex-shrink: 0; padding-top: 4px; }
+.material-check input[type=checkbox] { width: 18px; height: 18px; margin: 0; padding: 0; accent-color: var(--green); cursor: pointer; }
+.material:has(input:checked) .material-title { text-decoration: line-through; color: var(--muted); }
+.material-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.material-info .meta { flex-wrap: wrap; gap: 4px 8px; margin-top: 3px; }
+.material-title { font-size: 14px; font-weight: 650; }
+.package-material { display: grid; grid-template-columns: 18px 4ch minmax(0, 1fr) 28px; align-items: center; min-height: 32px; }
+.package-material .material-check { padding-top: 0; }
+.package-material .material-options { grid-column: 4; }
+.material-number { font-size: 14px; font-weight: 650; cursor: default; text-align: end; font-variant-numeric: tabular-nums; }
+.material:has(input:checked) .material-number { color: var(--muted); }
+.duration-tag { white-space: nowrap; font-variant-numeric: tabular-nums; justify-self: start; }
+.material-options { display: grid; place-items: center; flex-shrink: 0; width: 28px; min-height: 28px; border-radius: 6px; color: var(--muted); font-size: 22px; line-height: 1; }
+.material-options:hover { background: #eaf3e7; color: var(--green); }
+.section-filters { display: flex; align-items: center; gap: 12px; }
+.file-link, #editor .section-head a { font-size: 13px; font-weight: 600; color: var(--green); }
+.file-link { padding-block: 4px; }
+.file-link:hover, a.material-title:hover { text-decoration: underline; }
+.section-filters { flex-wrap: wrap; gap: 7px; margin: 16px 0; }
+.section-filters a { padding: 6px 10px; border-radius: 8px; background: #f0f4ee; font-size: 13px; overflow-wrap: anywhere; }
+.section-filters a[aria-current] { background: var(--green); color: white; }
+.library-layout .item-note { margin: 0; border: 0; font-size: 13px; }
+.item-note summary { padding: 5px 0; color: var(--green); }
+.item-note p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.file-link { display: block; overflow-wrap: anywhere; }
+.package-row { display: grid; grid-template-columns: minmax(0, 1fr) 82px 26px; align-items: end; gap: 8px; }
+.package-row:only-child .remove-row { visibility: hidden; }
+.remove-row { font-size: 22px; color: var(--muted); line-height: 42px; }
+#package-rows small { display: block; margin-top: 10px; }
+#material-dialog { width: min(460px, 94vw); max-height: 90dvh; overflow-y: auto; }
+#material-dialog label { margin: 10px 0 4px; }
+#material-dialog .close { border-radius: 6px; padding: 2px 6px; }
+#material-dialog .dialog-actions { margin-top: 16px; }
+#material-dialog .text-btn { font-size: 13px; }
+#editor label { margin-bottom: 5px; }
+#editor .errorlist, #material-dialog .errorlist { font-size: 13px; padding: 6px 0; }
+#material-dialog input[type=file] { min-width: 0; font-size: 13px; }
+#material-dialog [data-field="remove_file"] { display: flex; gap: 8px; align-items: baseline; }
+#material-dialog input[type=checkbox] { width: auto; accent-color: var(--green); }
+.duration-input { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.duration-input input { min-width: 0; text-align: center; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+    .library-layout { grid-template-columns: 1fr; }
+    .library-layout .stack { order: -1; }
+}
 .hero-copy { max-width: 75%; }
 @media (max-width: 1020px) {
     .username { display: none; }

@@ -12,7 +12,7 @@
 </a>
 {% if user.is_authenticated %}
 {% if user.studyprofile %}
-<nav aria-label="{% translate 'Main navigation' %}"><a href="/" {% if page == 'dashboard' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='grid' %}{% translate 'Dashboard' %}</a><a href="/subjects/" {% if page == 'subjects' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='layers' %}{% translate 'Courses' %}</a><a href="/library/" {% if page == 'library' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='video' %}{% translate 'Video library' %}</a></nav>
+<nav aria-label="{% translate 'Main navigation' %}"><a href="/" {% if page == 'dashboard' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='grid' %}{% translate 'Dashboard' %}</a><a href="/subjects/" {% if page == 'subjects' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='layers' %}{% translate 'Courses' %}</a><a href="/library/" {% if page == 'library' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='book' %}{% translate 'Library' %}</a></nav>
 {% endif %}
 <div class="account-links">
   <span class="username" dir="auto">{{ user.username }}</span>
@@ -21,6 +21,7 @@
   </form>
 </div>
 {% endif %}
+{% comment "Language switching is temporarily hidden." %}
 <form class="language-switch" method="post" action="{% url 'set_language' %}">
   {% csrf_token %}
   <input type="hidden" name="next" value="{% if back %}{% url back %}{% else %}{{ request.get_full_path }}{% endif %}">
@@ -29,5 +30,7 @@
   {% else %}
     <button class="secondary-action" type="submit" lang="fa" name="language" value="fa">فارسی</button>
   {% endif %}
-</form></div></header>
+</form>
+{% endcomment %}
+</div></header>
 <main class="shell">{% block content %}{% endblock %}</main></body></html>

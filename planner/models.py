@@ -1,5 +1,11 @@
+from pathlib import Path
+from uuid import uuid4
+
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
+from django.utils.translation import gettext_lazy as _
 
 
 class StudyProfile(models.Model):
@@ -41,8 +47,45 @@ class Session(models.Model):
         return int((self.end - self.start).total_seconds()) if self.end else 0
 
 
-class Video(models.Model):
-    subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
-    minutes = models.PositiveIntegerField()
-    title = models.CharField(max_length=100)
+def handout_path(instance, filename):
+    return f"handouts/{instance.owner_id}/{uuid4().hex}/{Path(filename).name}"
+
+
+class LibraryItem(models.Model):
+    class Kind(models.TextChoices):
+        VIDEO = "video", _("Video")
+        BOOK = "book", _("Book")
+        AUDIO = "audio", _("Audio")
+        DOCUMENT = "document", _("Document")
+        OTHER = "other", _("Other")
+
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    subject = models.ForeignKey(Subject, on_delete=models.SET_NULL, null=True, blank=True)
+    kind = models.CharField(max_length=12, choices=Kind.choices, default=Kind.VIDEO)
+    title = models.CharField(max_length=160, blank=True)
+    # A package has a total. Its numbered items point back to it.
+    total = models.PositiveIntegerField(null=True, blank=True)
+    package = models.ForeignKey("self", on_delete=models.CASCADE, null=True, related_name="items")
+    position = models.PositiveIntegerField(null=True)
+    section = models.CharField(max_length=100, blank=True)
+    done = models.BooleanField(default=False)
+    duration_seconds = models.PositiveBigIntegerField(null=True, blank=True)
+    pages = models.PositiveIntegerField(null=True, blank=True)
+    note = models.TextField(max_length=2000, blank=True)
+    handout = models.FileField(upload_to=handout_path, max_length=300, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["package", "position"], name="unique_package_position"),
+        ]
+
+    @property
+    def filename(self):
+        return Path(self.handout.name).name if self.handout else ""
+
+
+@receiver(post_delete, sender=LibraryItem)
+def delete_handout(sender, instance, **kwargs):
+    if instance.handout:
+        transaction.on_commit(lambda: instance.handout.delete(save=False), robust=True)
 

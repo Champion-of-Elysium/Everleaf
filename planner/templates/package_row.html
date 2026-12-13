@@ -1,0 +1,6 @@
+{% load i18n %}
+<div class="package-row">
+  <div>{{ row.name.label_tag }}{{ row.name }}{{ row.name.errors }}</div>
+  <div>{{ row.quantity.label_tag }}{{ row.quantity }}{{ row.quantity.errors }}</div>
+  <button type="button" class="remove-row" aria-label="{% translate 'Remove' %}">×</button>
+</div>

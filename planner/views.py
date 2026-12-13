@@ -16,8 +16,8 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from .forms import CourseForms, ProfileForm, ShamsiDayForm, TaskForm, VideoForm
-from .models import Session, StudyProfile, Task, Video
+from .forms import CourseForms, ProfileForm, ShamsiDayForm, TaskForm
+from .models import LibraryItem, Session, StudyProfile, Task
 
 
 def register(request):
@@ -70,7 +70,10 @@ def workspace(view):
 
 def duration(seconds):
     hours, remainder = divmod(int(seconds), 3600)
-    minutes = remainder // 60
+    minutes, remaining_seconds = divmod(remainder, 60)
+    if remaining_seconds and (hours or minutes):
+        base = duration(int(seconds) - remaining_seconds)
+        return base + " " + _("%(seconds)ds") % {"seconds": remaining_seconds}
     if hours:
         return _("%(hours)dh %(minutes)02dm") % {"hours": hours, "minutes": minutes}
     if minutes or not seconds:
@@ -98,11 +101,11 @@ def dashboard(request):
     now = timezone.now()
     studied = sum(((s.end or now) - max(s.start, midnight)).total_seconds()
                   for s in sessions.filter(Q(end__gt=midnight) | Q(end=None), start__lte=now))
-    video = Video.objects.filter(subject__owner=request.user).aggregate(minutes=Sum("minutes"), count=Count("id"))
+    video = request.user.libraryitem_set.filter(kind=LibraryItem.Kind.VIDEO, total=None).aggregate(seconds=Sum("duration_seconds"), count=Count("id"))
     return render(request, "dashboard.html", {
         "page": "dashboard", "today": today, "day": day, "tasks": tasks,
         "planned": planned, "study_time": duration(studied), "video": video,
-        "video_time": duration((video["minutes"] or 0) * 60),
+        "video_time": duration(video["seconds"] or 0),
         "subjects": request.user.subject_set.order_by("id"), "active": sessions.filter(end=None).select_related("subject").first(),
         "recent": [(s, duration(s.seconds)) for s in sessions.exclude(end=None).select_related("subject").order_by("-end")[:5]],
     })
@@ -116,13 +119,6 @@ def subjects(request):
         totals[s.subject_id] = totals.get(s.subject_id, 0) + ((s.end or now) - s.start).total_seconds()
     rows = [(s, duration(totals.get(s.pk, 0))) for s in request.user.subject_set.order_by("id")]
     return render(request, "subjects.html", {"page": "subjects", "rows": rows})
-
-
-@workspace
-def library(request):
-    entries = list(request.user.subject_set.order_by("id").prefetch_related("video_set"))
-    rows = [(s, duration(sum(v.minutes for v in s.video_set.all()) * 60)) for s in entries]
-    return render(request, "library.html", {"page": "library", "subjects": entries, "rows": rows})
 
 
 def form_error(request, form, back):
@@ -180,25 +176,4 @@ def start_timer(request):
 def stop_timer(request, pk):
     request.user.session_set.filter(pk=pk, end=None).update(end=timezone.now())
     return redirect("dashboard")
-
-
-@workspace
-@require_POST
-def add_videos(request):
-    form = VideoForm(request.POST, user=request.user)
-    if not form.is_valid():
-        return form_error(request, form, "library")
-    data = form.cleaned_data
-    Video.objects.bulk_create([
-        Video(subject=data["subject"], title=f"{data['title']} {i}" if data["count"] > 1 else data["title"], minutes=m)
-        for i, m in enumerate(data["minutes"], 1)
-    ])
-    return redirect("library")
-
-
-@workspace
-@require_POST
-def delete_video(request, pk):
-    get_object_or_404(Video, subject__owner=request.user, pk=pk).delete()
-    return redirect("library")
 

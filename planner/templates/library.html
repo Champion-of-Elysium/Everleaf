@@ -1,1 +1,118 @@
-{% extends 'base.html' %}{% load i18n planner_locale %}{% block title %}{% translate 'Video library' %}{% endblock %}{% block content %}<section class="hero"><div class="hero-copy"><div class="eyebrow">{% include 'icon.html' with name='video' %} {% translate 'STUDY MATERIALS' %}</div><h1>{% translate 'Video library' %}</h1><p>{% translate 'Keep track of lesson lengths across your courses.' %}</p></div></section><div class="columns"><section class="panel"><div class="heading">{% include 'icon.html' with name='layers' %}<h2>{% translate 'Videos by course' %}</h2></div>{% for s,d in rows %}<details><summary><b dir="auto" title="{{ s.name }}">{{ s.name|local_text }}</b><span>{{ s.video_set.all|length|digits }} {% translate 'videos' %} · {{ d|digits }}</span></summary>{% for v in s.video_set.all %}<div class="entry"><div><bdi title="{{ v.title }}">{{ v.title|local_text }}</bdi><small>{{ v.minutes|digits }} {% translate 'min' %}</small></div><form method="post" action="{% url 'delete_video' v.pk %}" data-confirm="{% translate 'Remove this video?' %}">{% csrf_token %}<button class="text-btn">{% translate 'Remove' %}</button></form></div>{% empty %}<p class="empty">{% translate 'No videos added yet.' %}</p>{% endfor %}</details>{% endfor %}</section><section class="panel"><div class="heading">{% include 'icon.html' with name='video' %}<h2>{% translate 'Add videos' %}</h2></div><form class="fields" method="post" action="{% url 'add_videos' %}">{% csrf_token %}<label>{% translate 'Course' %}<select name="subject" required>{% include 'options.html' %}</select></label><label>{% translate 'Lesson or series title' %}<input name="title" maxlength="80" required></label><label>{% translate 'Number of videos' %}<input type="number" min="1" max="250" name="count" value="1" required></label><label>{% translate 'Duration of each video (minutes)' %}<input name="durations" data-error="{% translate 'Enter one duration of 1–1440 minutes per video, separated by commas.' %}" placeholder="{% translate 'e.g. 25, 30, 45' %}" required aria-describedby="hint"></label><small id="hint">{% translate 'Enter one whole number per video, separated by commas.' %}</small><button class="primary w-full mt-4">{% translate 'Add to library' %}</button></form></section></div>{% endblock %}
+{% extends 'base.html' %}
+{% load i18n planner_locale %}
+{% block title %}{% translate 'Library' %}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    {% if package %}
+      <a class="eyebrow" href="{% url 'library' %}">{% include 'icon.html' with name='book' %} {% translate 'Back to library' %}</a>
+      <h1 dir="auto" title="{{ package.title }}">{{ package.title|local_text }}</h1>
+      <p>{{ package.total|digits }} {% translate 'items' %}</p>
+    {% else %}
+      <div class="eyebrow">{% include 'icon.html' with name='book' %} {% translate 'STUDY MATERIALS' %}</div>
+      <h1>{% translate 'Library' %}</h1>
+      <p>{% translate 'Total duration' %} · {{ total_time|digits }}</p>
+    {% endif %}
+  </div>
+</section>
+<div class="columns library-layout">
+  <section class="panel library-list">
+    <div class="section-head">
+      <div class="heading">
+        <h2>{% if package %}{% translate 'Package contents' %}{% else %}{% translate 'My materials' %}{% endif %}</h2>
+        {% if package %}<span class="pill">{{ package.get_kind_display }}</span>{% endif %}
+      </div>
+      {% if package %}<a class="secondary-action" href="{{ listing_url }}&amp;edit={{ package.pk }}">{% translate 'Edit package' %}</a>{% endif %}
+    </div>
+    {% if package %}
+      <div class="package-info">
+        {% if package.kind == 'video' or package.kind == 'audio' %}<small>{% translate 'Total duration' %} · {{ total_time|digits }}</small>{% endif %}
+        {% include 'item_notes.html' with item=package %}
+      </div>
+      <div class="section-filters">
+        {% for group in sections %}
+          <a href="?section={{ group.section_name|urlencode }}" {% if selected == group.section_name %}aria-current="true"{% endif %}>
+            {% if group.section_name %}{{ group.section_name|local_text }}{% else %}{% translate 'Unassigned' %}{% endif %} · {{ group.count|digits }}
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <div class="material-list{% if package %} package-material-list{% endif %}">
+    {% for item in listing %}
+      <article class="material{% if package %} package-material{% endif %}">
+        <form class="material-check" method="post" action="{{ listing_url }}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="completion">
+          <input type="hidden" name="item" value="{{ item.pk }}">
+          <input type="checkbox" name="done" value="1" id="done-{{ item.pk }}" aria-labelledby="title-{{ item.pk }}" {% if item.done %}checked{% endif %}>
+          <noscript><button class="text-btn">{% translate 'Save changes' %}</button></noscript>
+        </form>
+        {% if package %}
+          <span class="material-number" id="title-{{ item.pk }}">{{ item.display_number|digits }}</span>
+          {% if item.duration_seconds %}<span class="pill duration-tag" dir="ltr">{{ item.duration_seconds|duration_clock }}</span>{% endif %}
+        {% else %}
+        <div class="material-info">
+          {% if item.total %}
+            <a class="material-title" id="title-{{ item.pk }}" dir="auto" href="{% url 'package' item.pk %}" title="{{ item.title }}">{{ item.title|local_text }}</a>
+          {% else %}
+            <span class="material-title" id="title-{{ item.pk }}" dir="auto">
+              {% if item.title %}{{ item.title|local_text }}{% else %}{{ item.get_kind_display }} {{ item.position|digits }}{% endif %}
+            </span>
+          {% endif %}
+          <div class="meta">
+            {% if not package %}<span>{{ item.get_kind_display }}</span>{% endif %}
+            {% if item.total %}<span class="pill">{% translate 'Package' %} · {{ item.total|digits }}</span>{% endif %}
+            {% if item.section %}<span class="pill">{{ item.section|local_text }}</span>
+            {% elif item.subject %}<span class="pill">{{ item.subject.name|local_text }}</span>{% endif %}
+            {% if item.duration_seconds or item.child_seconds %}<span class="pill duration-tag" dir="ltr">{% firstof item.duration_seconds|duration_clock item.child_seconds|duration_clock %}</span>{% endif %}
+            {% if item.pages or item.child_pages %}<span>{% firstof item.pages|digits item.child_pages|digits %} {% translate 'pages' %}</span>{% endif %}
+          </div>
+        </div>
+        {% endif %}
+        <a class="material-options" href="{{ listing_url }}&amp;edit={{ item.pk }}" aria-label="{% translate 'Edit metadata' %}" aria-describedby="title-{{ item.pk }}" title="{% translate 'Edit metadata' %}"><span aria-hidden="true">⋮</span></a>
+      </article>
+    {% empty %}
+      <p class="empty">{% translate 'No items here yet.' %}</p>
+    {% endfor %}
+    </div>
+    <p class="note" id="completion-error" role="alert" hidden>{% translate 'Could not save completion. Please try again.' %}</p>
+  </section>
+  <div class="stack">
+  <section class="panel" id="editor">
+    <h2>{% if package %}{% translate 'Add items' %}{% else %}{% translate 'Add material' %}{% endif %}</h2>
+    <form class="fields" id="create-material" method="post" action="{{ listing_url }}">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+      {% endfor %}
+      <fieldset id="package-rows" {% if not package and form.format.value != 'package' %}hidden disabled{% endif %}>
+        {{ rows.management_form }}
+        {{ rows.non_form_errors }}
+        <div id="item-rows">
+          {% for row in rows %}{% include 'package_row.html' %}{% endfor %}
+        </div>
+        <template id="empty-row">{% include 'package_row.html' with row=rows.empty_form %}</template>
+        <button type="button" class="secondary-action mt-3" id="add-item">
+          {% include 'icon.html' with name='plus' %}{% translate 'Add item' %}
+        </button>
+        <small>{% translate 'Use a quantity above one to create a section of numbered items.' %}</small>
+      </fieldset>
+      <button class="primary mt-5 w-full">{% if package %}{% translate 'Add to package' %}{% else %}{% translate 'Add to library' %}{% endif %}</button>
+    </form>
+  </section>
+  {% if video_totals %}
+    <section class="panel">
+      <h2>{% translate 'Video time by course' %}</h2>
+      {% for name, time in video_totals %}
+        <div class="entry"><span>{% if name %}{{ name|local_text }}{% else %}{% translate 'No course' %}{% endif %}</span><b>{{ time|digits }}</b></div>
+      {% endfor %}
+    </section>
+  {% endif %}
+  </div>
+</div>
+<datalist id="course-names">
+  {% for course in user.subject_set.all %}<option value="{{ course.name }}"></option>{% endfor %}
+</datalist>
+{% if edit_form %}{% include 'material_dialog.html' %}{% endif %}
+{% endblock %}
