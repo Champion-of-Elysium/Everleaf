@@ -1,3 +1,20 @@
+const addCourse = document.querySelector("#add-course");
+if (addCourse) {
+    document.querySelectorAll("[data-translation]").forEach(preview => {
+        const field = preview.previousElementSibling;
+        field.addEventListener("input", () => { preview.hidden = field.value !== field.defaultValue; });
+    });
+    const list = document.querySelector("#course-list");
+    const template = document.querySelector("#course-template");
+    const total = document.querySelector("#id_courses-TOTAL_FORMS");
+    addCourse.addEventListener("click", () => {
+        const row = template.innerHTML.replaceAll("__prefix__", total.value);
+        list.insertAdjacentHTML("beforeend", row);
+        total.value = Number(total.value) + 1;
+        list.lastElementChild.querySelector('input[name$="-name"]').focus();
+    });
+}
+
 const clock = document.querySelector("[data-start]");
 if (clock) {
     const started = Date.parse(clock.dataset.start);

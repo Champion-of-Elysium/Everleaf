@@ -1,0 +1,6 @@
+{% load planner_locale %}
+{% if field.value and not field.form.is_bound %}
+  {% with translated=field.value|local_text %}
+    {% if translated != field.value %}<small dir="auto" class="block mt-1" data-translation>{{ translated }}</small>{% endif %}
+  {% endwith %}
+{% endif %}

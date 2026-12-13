@@ -16,17 +16,11 @@ msgstr "صفحهٔ اصلی اورلیف"
 msgid "Main navigation"
 msgstr "منوی اصلی"
 
-msgid "Subjects"
-msgstr "درس‌ها"
-
 msgid "Video library"
 msgstr "کتابخانهٔ ویدیو"
 
 msgid "Personal workspace"
 msgstr "فضای مطالعهٔ من"
-
-msgid "MASTER’S ENTRANCE EXAM"
-msgstr "آزمون کارشناسی ارشد"
 
 msgid "Study dashboard"
 msgstr "داشبورد مطالعه"
@@ -36,9 +30,6 @@ msgstr "زمان مطالعهٔ امروز"
 
 msgid "Today’s tasks"
 msgstr "کارهای امروز"
-
-msgid "Exam subjects"
-msgstr "درس‌های آزمون"
 
 msgid "Video content"
 msgstr "مدت کل ویدیوها"
@@ -58,9 +49,6 @@ msgstr "کارهای برنامه‌ریزی‌شده"
 msgid "View plan for date"
 msgstr "مشاهدهٔ برنامه برای تاریخ"
 
-msgid "Show plan"
-msgstr "نمایش برنامه"
-
 msgid "min"
 msgstr "دقیقه"
 
@@ -76,15 +64,6 @@ msgstr "بازگرداندن به کارهای انجام‌نشده"
 msgid "Your plan is open. Add a task for this date."
 msgstr "هنوز کاری برای این روز ثبت نشده است."
 
-msgid "Exam overview"
-msgstr "مشخصات آزمون"
-
-msgid "Questions"
-msgstr "تعداد سؤال"
-
-msgid "Exam duration"
-msgstr "مدت آزمون"
-
 msgid "Focus timer"
 msgstr "زمان‌سنج مطالعه"
 
@@ -93,12 +72,6 @@ msgstr "در حال ثبت"
 
 msgid "Idle"
 msgstr "آماده"
-
-msgid "Subject"
-msgstr "درس"
-
-msgid "Select a subject"
-msgstr "یک درس انتخاب کنید"
 
 msgid "Stop and save"
 msgstr "پایان و ذخیره"
@@ -151,12 +124,6 @@ msgstr "بازگشت به فضای مطالعه"
 msgid "STUDY MATERIALS"
 msgstr "منابع مطالعه"
 
-msgid "Keep track of lesson lengths across your subjects."
-msgstr "مدت ویدیوهای هر درس را اینجا ببینید."
-
-msgid "Videos by subject"
-msgstr "ویدیوها به تفکیک درس"
-
 msgid "videos"
 msgstr "ویدیو"
 
@@ -187,66 +154,6 @@ msgstr "مدت هر ویدیو را به دقیقه وارد کنید و عدد�
 msgid "Add to library"
 msgstr "افزودن به کتابخانه"
 
-msgid "Your syllabus, exam weights and tracked study time."
-msgstr "درس‌ها، ضرایب آزمون و زمان مطالعهٔ ثبت‌شده برای هر درس."
-
-msgid "Subject breakdown"
-msgstr "جزئیات درس‌ها"
-
-msgid "Weight"
-msgstr "ضریب"
-
-msgid "Study time"
-msgstr "زمان مطالعه"
-
-msgid "The listed subjects account for 83 of the exam’s 85 questions."
-msgstr "از ۸۵ سؤال آزمون، ۸۳ سؤال در این فهرست مشخص شده است."
-
-msgid "English Language"
-msgstr "زبان انگلیسی"
-
-msgid "Statistics and Probability"
-msgstr "آمار و احتمال"
-
-msgid "Discrete Mathematics"
-msgstr "ریاضیات گسسته"
-
-msgid "Linear Algebra"
-msgstr "جبر خطی"
-
-msgid "Logic Circuits"
-msgstr "مدارهای منطقی"
-
-msgid "Computer Architecture"
-msgstr "معماری کامپیوتر"
-
-msgid "Theory of Languages and Machines"
-msgstr "نظریهٔ زبان‌ها و ماشین‌ها"
-
-msgid "Fundamentals of Computing and Programming"
-msgstr "مبانی کامپیوتر و برنامه‌سازی"
-
-msgid "Data Structures"
-msgstr "ساختمان داده‌ها"
-
-msgid "Algorithm Design"
-msgstr "طراحی الگوریتم"
-
-msgid "Artificial Intelligence"
-msgstr "هوش مصنوعی"
-
-msgid "Operating Systems"
-msgstr "سیستم‌های عامل"
-
-msgid "Review trees and graphs"
-msgstr "مرور درخت‌ها و گراف‌ها"
-
-msgid "Practice sorting algorithms"
-msgstr "تمرین الگوریتم‌های مرتب‌سازی"
-
-msgid "Build academic vocabulary"
-msgstr "تمرین واژگان دانشگاهی"
-
 msgid "Enter one duration of 1–1440 minutes per video, separated by commas."
 msgstr "برای هر ویدیو یک عدد بین ۱ تا ۱۴۴۰ دقیقه وارد کنید و عددها را با ویرگول جدا کنید."
 
@@ -261,3 +168,114 @@ msgstr "%(minutes)d دقیقه"
 
 msgid "%(seconds)ds"
 msgstr "%(seconds)d ثانیه"
+
+msgid "Courses"
+msgstr "درس‌ها"
+
+msgid "Course"
+msgstr "درس"
+
+msgid "Select a course"
+msgstr "یک درس انتخاب کنید"
+
+msgid "My courses"
+msgstr "درس‌های من"
+
+msgid "Study time by course"
+msgstr "زمان مطالعه به تفکیک درس"
+
+msgid "Manage courses"
+msgstr "مدیریت درس‌ها"
+
+msgid "My goal"
+msgstr "هدف من"
+
+msgid "Edit plan"
+msgstr "ویرایش برنامه"
+
+msgid "Videos by course"
+msgstr "ویدیوها به تفکیک درس"
+
+msgid "Keep track of lesson lengths across your courses."
+msgstr "مدت ویدیوهای هر درس را اینجا ببینید."
+
+msgid "Log in"
+msgstr "ورود"
+
+msgid "Log out"
+msgstr "خروج"
+
+msgid "Welcome back"
+msgstr "خوش آمدید"
+
+msgid "Log in to your study planner."
+msgstr "وارد برنامهٔ مطالعهٔ خود شوید."
+
+msgid "Create an account"
+msgstr "ساخت حساب کاربری"
+
+msgid "Create account"
+msgstr "ایجاد حساب"
+
+msgid "New to Everleaf?"
+msgstr "تازه به اورلیف پیوسته‌اید؟"
+
+msgid "Already have an account?"
+msgstr "قبلاً ثبت‌نام کرده‌اید؟"
+
+msgid "Next, set your goal and add your courses."
+msgstr "در مرحلهٔ بعد، هدفتان را مشخص کنید و درس‌هایتان را اضافه کنید."
+
+msgid "Use at least 8 characters and include a letter."
+msgstr "حداقل ۸ نویسه وارد کنید که شامل یک حرف باشد."
+
+msgid "This username is already taken."
+msgstr "این نام کاربری قبلاً ثبت شده است."
+
+msgid "Your study plan"
+msgstr "برنامهٔ مطالعهٔ شما"
+
+msgid "Set up your plan"
+msgstr "تنظیم برنامهٔ مطالعه"
+
+msgid "Edit your plan"
+msgstr "ویرایش برنامهٔ مطالعه"
+
+msgid "You can change your goals and courses at any time."
+msgstr "هر زمان بخواهید می‌توانید هدف و درس‌هایتان را تغییر دهید."
+
+msgid "Why are you using Everleaf?"
+msgstr "چرا از اورلیف استفاده می‌کنید؟"
+
+msgid "What would you like to achieve?"
+msgstr "می‌خواهید به چه هدفی برسید؟"
+
+msgid "What brings you here?"
+msgstr "دلیل استفاده از اورلیف را بنویسید."
+
+msgid "Describe the result you want to reach."
+msgstr "نتیجه‌ای را که می‌خواهید به آن برسید بنویسید."
+
+msgid "Course name"
+msgstr "نام درس"
+
+msgid "Focus or topics (optional)"
+msgstr "مباحث یا موضوع اصلی (اختیاری)"
+
+msgid "Add course"
+msgstr "افزودن درس"
+
+msgid "Save changes"
+msgstr "ذخیرهٔ تغییرات"
+
+msgid "Cancel"
+msgstr "انصراف"
+
+msgid "Open my dashboard"
+msgstr "ورود به داشبورد"
+
+msgid "Give each course a different name."
+msgstr "برای هر درس نام متفاوتی انتخاب کنید."
+
+msgid "Courses with tasks, study sessions or videos cannot be removed."
+msgstr "درسی که کار، زمان مطالعه یا ویدیو دارد قابل حذف نیست."

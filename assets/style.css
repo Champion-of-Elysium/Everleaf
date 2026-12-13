@@ -10,7 +10,78 @@
 
 .secondary-action:hover { background: #eaf3e7; border-color: #b7cdb8; filter: none; }
 .language-switch { flex-shrink: 0; }
-.personal { margin-left: 0; margin-inline-start: auto; }
+.top { gap: clamp(16px, 3vw, 42px); }
+.account-links { display: flex; align-items: center; gap: 16px; margin-inline-start: auto; }
+.username { max-width: 13ch; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+.sign-out { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.sign-out:hover, .account-alt a:hover { text-decoration: underline; }
+.account-page .language-switch { margin-inline-start: auto; }
+.account-page {
+    min-height: 100vh;
+    background: linear-gradient(#f7faf4 0%, #e6efdc 100%) no-repeat;
+}
+.account-page::before {
+    content: "";
+    position: fixed;
+    inset: auto 0 0;
+    height: clamp(230px, 34vw, 550px);
+    z-index: -1;
+    background: url("landscape.svg") center bottom / cover no-repeat;
+    mask-image: linear-gradient(transparent, black 44%);
+}
+.account-page header { background: transparent; border: 0; }
+.account-page main { display: grid; justify-items: center; padding-top: clamp(20px, 8vh, 105px); }
+.account-card {
+    width: min(100%, 430px);
+    padding: clamp(23px, 4vw, 38px);
+    border-radius: 22px;
+    box-shadow: 0 18px 56px #153d2414;
+}
+.account-intro h1 { font-size: 32px; font-weight: 650; letter-spacing: -1.3px; }
+.account-intro p, .account-alt { color: var(--muted); font-size: 14px; }
+.account-alt { text-align: center; margin-top: 21px; }
+.account-alt a { font-weight: 650; color: var(--green); }
+.account-card label, .setup-form label { margin-bottom: 6px; }
+.account-card small { display: block; margin-top: 6px; }
+.account-card .errorlist, .setup-form .errorlist { font-size: 14px; padding: 6px 0; }
+.setup-wrap { max-width: 840px; margin: auto; }
+.setup-wrap .hero { min-height: 148px; }
+.setup-wrap .hero h1 { font-size: clamp(28px, 4vw, 40px); }
+.setup-form { padding: clamp(18px, 4vw, 32px); }
+.setup-field { margin-bottom: 20px; }
+.setup-field textarea {
+    width: 100%; padding: 9px 10px; border: 1px solid #cad6ca;
+    border-radius: 7px; color: #344b3b; resize: vertical;
+}
+.setup-form .section-head { padding-top: 20px; border-top: 1px solid var(--border); }
+.course-row { display: grid; grid-template-columns: 1fr 1.3fr auto; gap: 14px; margin-top: 17px; }
+.course-row .remove-course { display: flex; align-items: center; gap: 6px; margin: 28px 0 0; color: var(--muted); cursor: pointer; }
+.remove-course input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--green); }
+.goal-panel p { margin: 14px 0 6px; font-size: 17px; white-space: pre-line; }
+.goal-panel, .course-entry, .task-copy, .entry, .hero-copy, summary { overflow-wrap: anywhere; }
+.course-entry strong { flex-shrink: 0; }
+.course-entry small { margin-top: 4px; }
+.hero-copy { max-width: 75%; }
+@media (max-width: 1020px) {
+    .username { display: none; }
+    .top nav a { padding-inline: 8px; }
+    .top .language-switch { margin-inline-start: 0; }
+    .account-page .language-switch { margin-inline-start: auto; }
+}
+@media (max-width: 800px) {
+    .top { flex-wrap: wrap; gap: 10px; padding: 12px 0; }
+    .top nav { order: 1; width: 100%; justify-content: space-between; }
+    .top nav a { padding-inline: 5px; gap: 5px; }
+    .course-row { grid-template-columns: 1fr; gap: 9px; padding: 14px; background: #f6f8f4; border-radius: 10px; }
+    .course-row .remove-course { margin: 0; }
+    .hero-copy { max-width: 100%; }
+}
+@media (max-width: 440px) {
+    .top .brand span span, .top nav .icon { display: none; }
+    .top .brand { gap: 6px; }
+    .brand img { width: 33px; height: 33px; }
+    .sign-out { font-size: 13px; }
+}
 .plan-date form { display: flex; align-items: center; gap: .5rem; }
 .plan-date input[name="shamsi_day"] { width: 7rem; background: white; text-align: center; }
 /* Vazir v30.1.0 by Saber Rastikerdar. License: fonts/vazir/OFL.txt. */

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% if registering %}{% translate 'Create an account' %}{% else %}{% translate 'Log in' %}{% endif %}{% endblock %}
+{% block content %}
+<section class="panel account-card">
+  <div class="account-intro">
+    <h1>{% if registering %}{% translate 'Create an account' %}{% else %}{% translate 'Welcome back' %}{% endif %}</h1>
+    <p>{% if registering %}{% translate 'Next, set your goal and add your courses.' %}{% else %}{% translate 'Log in to your study planner.' %}{% endif %}</p>
+  </div>
+  <form method="post" class="fields">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.name == 'password1' %}
+        <small id="{{ field.auto_id }}_helptext">{% translate 'Use at least 8 characters and include a letter.' %}</small>
+      {% endif %}
+      {{ field.errors }}
+    {% endfor %}
+    <button class="primary w-full mt-6">{% if registering %}{% translate 'Create account' %}{% else %}{% translate 'Log in' %}{% endif %}</button>
+  </form>
+  <p class="account-alt">
+    {% if registering %}
+      {% translate 'Already have an account?' %} <a href="{% url 'login' %}">{% translate 'Log in' %}</a>
+    {% else %}
+      {% translate 'New to Everleaf?' %} <a href="{% url 'register' %}">{% translate 'Create an account' %}</a>
+    {% endif %}
+  </p>
+</section>
+{% endblock %}

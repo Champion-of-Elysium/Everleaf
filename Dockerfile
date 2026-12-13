@@ -6,6 +6,9 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+COPY translation_models/ translation_models/
+RUN python translation_models/install.py
+
 COPY manage.py .
 COPY study/ study/
 COPY planner/ planner/

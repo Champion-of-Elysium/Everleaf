@@ -4,13 +4,23 @@
 <meta name="description" content="{% translate 'Small steps. Lasting growth.' %}">
 <link rel="icon" type="image/svg+xml" href="{% static 'everleaf.svg' %}">
 <link rel="stylesheet" href="{% static 'style.css' %}"><script src="{% static 'app.js' %}" defer></script></head>
-<body><header><div class="shell top"><a href="/" class="brand" aria-label="{% translate 'Everleaf home' %}">
+<body{% if not user.is_authenticated %} class="account-page"{% endif %}><header><div class="shell top"><a href="/" class="brand" aria-label="{% translate 'Everleaf home' %}">
   <img src="{% static 'everleaf.svg' %}" width="42" height="42" alt="">
   <span class="flex flex-col leading-tight">Everleaf
     <span class="text-xs font-normal tracking-normal text-[#536b58]">{% translate 'Small steps. Lasting growth.' %}</span>
   </span>
 </a>
-<nav aria-label="{% translate 'Main navigation' %}"><a href="/" {% if page == 'dashboard' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='grid' %}{% translate 'Dashboard' %}</a><a href="/subjects/" {% if page == 'subjects' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='layers' %}{% translate 'Subjects' %}</a><a href="/library/" {% if page == 'library' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='video' %}{% translate 'Video library' %}</a></nav><span class="personal"><i></i> {% translate 'Personal workspace' %}</span>
+{% if user.is_authenticated %}
+{% if user.studyprofile %}
+<nav aria-label="{% translate 'Main navigation' %}"><a href="/" {% if page == 'dashboard' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='grid' %}{% translate 'Dashboard' %}</a><a href="/subjects/" {% if page == 'subjects' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='layers' %}{% translate 'Courses' %}</a><a href="/library/" {% if page == 'library' %}aria-current="page"{% endif %}>{% include 'icon.html' with name='video' %}{% translate 'Video library' %}</a></nav>
+{% endif %}
+<div class="account-links">
+  <span class="username" dir="auto">{{ user.username }}</span>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+    <button class="sign-out">{% translate 'Log out' %}</button>
+  </form>
+</div>
+{% endif %}
 <form class="language-switch" method="post" action="{% url 'set_language' %}">
   {% csrf_token %}
   <input type="hidden" name="next" value="{% if back %}{% url back %}{% else %}{{ request.get_full_path }}{% endif %}">

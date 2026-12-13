@@ -1,4 +1,6 @@
 Django>=5.2,<5.3
 jdatetime>=5.2,<6
+ctranslate2>=4.5,<5
+sentencepiece>=0.2.1,<0.3
 psycopg[binary]>=3.2,<4
 tzdata; sys_platform == 'win32'

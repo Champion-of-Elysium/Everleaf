@@ -1,0 +1,13 @@
+{% load i18n %}
+<div class="course-row">
+  {{ course.id }}{{ course.owner }}
+  <div>
+    {{ course.name.label_tag }}{{ course.name }}{{ course.name.errors }}{{ course.id.errors }}{{ course.non_field_errors }}
+    {% include 'translation_preview.html' with field=course.name %}
+  </div>
+  <div>
+    {{ course.focus.label_tag }}{{ course.focus }}{{ course.focus.errors }}
+    {% include 'translation_preview.html' with field=course.focus %}
+  </div>
+  <label class="remove-course">{{ course.DELETE }} {% translate 'Remove' %}</label>
+</div>

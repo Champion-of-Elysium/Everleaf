@@ -1,1 +1,24 @@
-{% extends 'base.html' %}{% load i18n planner_locale %}{% block title %}{% translate 'Subjects' %}{% endblock %}{% block content %}<section class="hero"><div class="hero-copy"><div class="eyebrow">{% include 'icon.html' with name='cap' %} {% translate 'MASTER’S ENTRANCE EXAM' %}</div><h1>{% translate 'Exam subjects' %}</h1><p>{% translate 'Your syllabus, exam weights and tracked study time.' %}</p></div></section><section class="panel"><div class="heading">{% include 'icon.html' with name='layers' %}<h2>{% translate 'Subject breakdown' %}</h2></div><div class="table-wrap"><table><thead><tr><th>{% translate 'Subject' %}</th><th>{% translate 'Weight' %}</th><th>{% translate 'Questions' %}</th><th>{% translate 'Study time' %}</th></tr></thead><tbody>{% for s,d in rows %}<tr><td>{% translate s.name %}</td><td>×{{ s.weight|digits }}</td><td>{{ s.questions|digits }}</td><td>{{ d|digits }}</td></tr>{% endfor %}</tbody></table></div><p class="note">{% translate 'The listed subjects account for 83 of the exam’s 85 questions.' %}</p></section>{% endblock %}
+{% extends 'base.html' %}
+{% load i18n planner_locale %}
+{% block title %}{% translate 'Courses' %}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow">{% include 'icon.html' with name='layers' %} {% translate 'Personal workspace' %}</div>
+    <h1>{% translate 'My courses' %}</h1>
+    <p dir="auto" title="{{ user.studyprofile.purpose }}">{{ user.studyprofile.purpose|local_text }}</p>
+  </div>
+</section>
+<section class="panel">
+  <div class="section-head">
+    <h2>{% translate 'Study time by course' %}</h2>
+    <a class="secondary-action" href="{% url 'setup' %}">{% translate 'Manage courses' %}</a>
+  </div>
+  {% for course, studied in rows %}
+    <div class="entry course-entry">
+      <div><b dir="auto" title="{{ course.name }}">{{ course.name|local_text }}</b><small dir="auto" title="{{ course.focus }}">{{ course.focus|local_text }}</small></div>
+      <strong>{{ studied|digits }}</strong>
+    </div>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -3,9 +3,16 @@ from django.template.defaultfilters import date as format_date
 from django.utils import timezone
 from django.utils.translation import get_language
 import jdatetime
+from planner.translation import translate_line
 
 register = template.Library()
 DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+
+
+@register.filter
+def local_text(value):
+    language = get_language()
+    return "\n".join(translate_line(line.strip(), language) for line in value.split("\n"))
 
 
 @register.filter

@@ -2,8 +2,54 @@ import re
 
 import jdatetime
 from django import forms
+from django.contrib.auth.models import User
 from django.utils.translation import gettext_lazy as _
-from .models import Task, Subject
+from .models import StudyProfile, Task, Subject
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = StudyProfile
+        fields = ["purpose", "goal"]
+        labels = {
+            "purpose": _("Why are you using Everleaf?"),
+            "goal": _("What would you like to achieve?"),
+        }
+        widgets = {
+            "purpose": forms.TextInput(attrs={"placeholder": _("What brings you here?")}),
+            "goal": forms.Textarea(attrs={"rows": 2, "placeholder": _("Describe the result you want to reach.")}),
+        }
+
+
+class CourseFormSet(forms.BaseInlineFormSet):
+    def add_fields(self, form, index):
+        super().add_fields(form, index)
+        form.fields["id"].queryset = self.get_queryset()
+
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+        seen = set()
+        for form in self.forms:
+            if not form.cleaned_data:
+                continue
+            if form.cleaned_data.get("DELETE"):
+                course = form.instance
+                if course.pk and (course.task_set.exists() or course.session_set.exists() or course.video_set.exists()):
+                    raise forms.ValidationError(_("Courses with tasks, study sessions or videos cannot be removed."))
+                continue
+            name = form.cleaned_data["name"].casefold()
+            if name in seen:
+                raise forms.ValidationError(_("Give each course a different name."))
+            seen.add(name)
+
+
+CourseForms = forms.inlineformset_factory(
+    User, Subject, fields=("name", "focus"), formset=CourseFormSet,
+    extra=0, min_num=1, validate_min=True, can_delete=True,
+    labels={"name": _("Course name"), "focus": _("Focus or topics (optional)")},
+)
 
 
 class ShamsiDayForm(forms.Form):
@@ -19,7 +65,13 @@ class ShamsiDayForm(forms.Form):
         raise forms.ValidationError(_("Enter a valid Shamsi date in YYYY/MM/DD format."))
 
 
-class TaskForm(forms.ModelForm):
+class OwnedSubjectForm:
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["subject"].queryset = user.subject_set.all()
+
+
+class TaskForm(OwnedSubjectForm, forms.ModelForm):
     minutes = forms.IntegerField(min_value=1, max_value=1440)
 
     class Meta:
@@ -27,8 +79,8 @@ class TaskForm(forms.ModelForm):
         fields = ["subject", "title", "day", "minutes"]
 
 
-class VideoForm(forms.Form):
-    subject = forms.ModelChoiceField(Subject.objects.all())
+class VideoForm(OwnedSubjectForm, forms.Form):
+    subject = forms.ModelChoiceField(Subject.objects.none())
     title = forms.CharField(max_length=80)
     count = forms.IntegerField(min_value=1, max_value=250)
     durations = forms.CharField(max_length=1500)

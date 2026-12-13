@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% translate 'Your study plan' %}{% endblock %}
+{% block content %}
+<div class="setup-wrap">
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>{% if editing %}{% translate 'Edit your plan' %}{% else %}{% translate 'Set up your plan' %}{% endif %}</h1>
+      <p>{% translate 'You can change your goals and courses at any time.' %}</p>
+    </div>
+  </section>
+  <form method="post" class="panel setup-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="setup-field">
+        {{ field.label_tag }}{{ field }}{{ field.errors }}
+        {% include 'translation_preview.html' %}
+      </div>
+    {% endfor %}
+    <div class="section-head">
+      <h2>{% translate 'My courses' %}</h2>
+      <button class="secondary-action" type="button" id="add-course">
+        {% include 'icon.html' with name='plus' %}{% translate 'Add course' %}
+      </button>
+    </div>
+    {{ courses.management_form }}
+    {{ courses.non_form_errors }}
+    <div id="course-list">
+      {% for course in courses %}{% include 'course_fields.html' %}{% endfor %}
+    </div>
+    <template id="course-template">{% include 'course_fields.html' with course=courses.empty_form %}</template>
+    <div class="dialog-actions">
+      {% if editing %}<a href="{% url 'dashboard' %}">{% translate 'Cancel' %}</a>{% endif %}
+      <button class="primary">{% if editing %}{% translate 'Save changes' %}{% else %}{% translate 'Open my dashboard' %}{% endif %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
