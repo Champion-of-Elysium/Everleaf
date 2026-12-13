@@ -33,6 +33,10 @@ jobs:
 
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
+      - name: Verify SSH private key
+        run: |
+          ssh-keygen -y -f ~/.ssh/id_ed25519 | ssh-keygen -lf -
+
       - name: Deploy to VPS
         env:
           HOST: ${{ secrets.SERVER_HOST }}
