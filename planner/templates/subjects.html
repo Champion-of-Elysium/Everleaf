@@ -14,11 +14,43 @@
     <h2>{% translate 'Study time by course' %}</h2>
     <a class="secondary-action" href="{% url 'setup' %}">{% translate 'Manage courses' %}</a>
   </div>
-  {% for course, studied in rows %}
-    <div class="entry course-entry">
-      <div><b dir="auto" title="{{ course.name }}">{{ course.name|local_text }}</b><small dir="auto" title="{{ course.focus }}">{{ course.focus|local_text }}</small></div>
-      <strong>{{ studied|digits }}</strong>
-    </div>
-  {% endfor %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">{% translate 'Course' %}</th><th scope="col">{% translate 'Study time' %}</th><th scope="col">{% translate 'Overall duration / Progressed duration' %}</th><th scope="col">{% translate 'Details' %}</th></tr></thead>
+      <tbody>
+        {% for course, studied in rows %}
+          <tr class="course-entry">
+            <th scope="row"><b dir="auto" title="{{ course.name }}">{{ course.name|local_text }}</b><small dir="auto" title="{{ course.focus }}">{{ course.focus|local_text }}</small></th>
+            <td>{{ studied|digits }}</td>
+            <td><strong class="duration-pair" dir="ltr">{{ course.overall_seconds|duration_clock }} / {{ course.progressed_seconds|duration_clock }}</strong></td>
+            <td><button type="button" class="course-toggle" data-course-expand aria-expanded="{{ course.expanded|yesno:'true,false' }}" aria-controls="course-details-{{ course.pk }}" aria-label="{% if course.expanded %}{% translate 'Collapse' %}{% else %}{% translate 'Expand' %}{% endif %}" data-expand="{% translate 'Expand' %}" data-collapse="{% translate 'Collapse' %}"></button></td>
+          </tr>
+          <tr class="course-details-row" id="course-details-{{ course.pk }}" {% if not course.expanded %}hidden{% endif %}>
+            <td colspan="4">
+              {% include 'course_details.html' %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="note">{% translate 'Progressed duration is the duration of completed items.' %}</p>
 </section>
+<dialog id="completion-date-dialog" aria-labelledby="completion-date-heading" {% if date_form.errors %}data-open{% endif %}>
+  <div class="section-head">
+    <h2 id="completion-date-heading">{% translate 'Add completion date' %}</h2>
+    <button type="button" class="close" data-close-date aria-label="{% translate 'Close dialog' %}">×</button>
+  </div>
+  <form method="post" action="{% url 'subjects' %}" class="fields">
+    {% csrf_token %}
+    <input type="hidden" name="item" value="{{ date_item.pk }}">
+    {{ date_form.non_field_errors }}
+    {{ date_form.completion_date.label_tag }}{{ date_form.completion_date }}
+    {{ date_form.completion_date.errors }}
+    <div class="dialog-actions">
+      <button type="button" data-close-date>{% translate 'Cancel' %}</button>
+      <button class="primary">{% translate 'Save changes' %}</button>
+    </div>
+  </form>
+</dialog>
 {% endblock %}

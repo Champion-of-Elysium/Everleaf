@@ -61,3 +61,45 @@ test("a failed save restores the checkbox and reports the error", async () => {
     assert.equal(ui.checkbox.disabled, false);
     assert.equal(ui.error.hidden, false);
 });
+
+test("the date modal submits the selected item ID without colliding with the collection item method", () => {
+    const item = {value: ""};
+    const date = {value: "", focus() { this.focused = true; }};
+    let open, close;
+    const button = {
+        dataset: {item: "42"},
+        addEventListener(event, handler) { open = handler; },
+    };
+    const form = {
+        elements: {
+            // HTMLFormControlsCollection.item is a method, even with an input named item.
+            item() {}, completion_date: date,
+            namedItem(name) { return name === "item" ? item : date; },
+        },
+        reset() { item.value = ""; date.value = ""; },
+        querySelectorAll() { return []; },
+    };
+    const dialog = {
+        querySelector() { return form; },
+        querySelectorAll() { return [{addEventListener(event, handler) { close = handler; }}]; },
+        hasAttribute() { return false; },
+        showModal() { this.open = true; },
+        close() { this.open = false; },
+    };
+    runInNewContext(script, {
+        document: {
+            querySelector(selector) { return selector === "#completion-date-dialog" ? dialog : null; },
+            querySelectorAll(selector) { return selector === "[data-completion-date]" ? [button] : []; },
+        },
+    });
+    open();
+    assert.equal(item.value, "42");
+    assert.equal(form.elements.item.value, undefined);
+    assert.equal(dialog.open, true);
+    assert.equal(date.focused, true);
+    close();
+    button.dataset.item = "73";
+    open();
+    assert.equal(item.value, "73");
+    assert.equal(dialog.open, true);
+});

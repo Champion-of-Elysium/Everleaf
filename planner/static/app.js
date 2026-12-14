@@ -128,3 +128,30 @@ if (materialDialog) {
 }
 document.querySelectorAll("[data-confirm]").forEach(form => form.onsubmit = () => confirm(form.dataset.confirm));
 
+document.querySelectorAll("[data-course-expand]").forEach(button => {
+    button.addEventListener("click", () => {
+        const details = document.getElementById(button.getAttribute("aria-controls"));
+        details.hidden = !details.hidden;
+        button.setAttribute("aria-expanded", String(!details.hidden));
+        button.setAttribute("aria-label", details.hidden ? button.dataset.expand : button.dataset.collapse);
+    });
+});
+
+const completionDateDialog = document.querySelector("#completion-date-dialog");
+if (completionDateDialog) {
+    const form = completionDateDialog.querySelector("form");
+    document.querySelectorAll("[data-completion-date]").forEach(button => {
+        button.addEventListener("click", () => {
+            form.reset();
+            form.elements.namedItem("item").value = button.dataset.item;
+            form.querySelectorAll(".errorlist").forEach(error => error.remove());
+            completionDateDialog.showModal();
+            form.elements.completion_date.focus();
+        });
+    });
+    completionDateDialog.querySelectorAll("[data-close-date]").forEach(button => {
+        button.addEventListener("click", () => completionDateDialog.close());
+    });
+    if (completionDateDialog.hasAttribute("data-open")) completionDateDialog.showModal();
+}
+

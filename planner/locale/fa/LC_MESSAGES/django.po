@@ -1,3 +1,4 @@
+#
 msgid ""
 msgstr ""
 "Language: fa\n"
@@ -6,6 +7,34 @@ msgstr ""
 
 msgid "Dashboard"
 msgstr "داشبورد"
+
+msgid "Add to courses"
+msgstr "افزودن به درس‌ها"
+
+msgid "Course names must be 90 characters or fewer."
+msgstr "نام درس باید حداکثر ۹۰ نویسه باشد."
+
+msgid ""
+"Enter a course or item name of 1 to 90 characters to add it to courses."
+msgstr "برای افزودن به درس‌ها، نام درس یا موردی با ۱ تا ۹۰ نویسه وارد کنید."
+
+msgid "Library progress"
+msgstr "پیشرفت کتابخانه"
+
+msgid "Overall duration / Progressed duration"
+msgstr "مدت زمان کل / مدت زمان تکمیل‌شده"
+
+msgid "All materials"
+msgstr "همهٔ منابع"
+
+msgid "Progressed duration is the duration of completed items."
+msgstr "مدت زمان تکمیل‌شده برابر با مجموع مدت زمان موارد تکمیل‌شده است."
+
+msgid "No packages yet."
+msgstr "هنوز بسته‌ای وجود ندارد."
+
+msgid "Study time"
+msgstr "زمان مطالعه"
 
 msgid "Small steps. Lasting growth."
 msgstr "گام‌های کوچک. رشد پایدار."
@@ -314,7 +343,9 @@ msgid "Choose a valid range within this package."
 msgstr "بازه‌ای معتبر در این بسته انتخاب کنید."
 
 msgid "Enter one duration of 1–1440 minutes per item, separated by commas."
-msgstr "برای هر مورد یک عدد بین ۱ تا ۱۴۴۰ دقیقه وارد کنید و عددها را با ویرگول جدا کنید."
+msgstr ""
+"برای هر مورد یک عدد بین ۱ تا ۱۴۴۰ دقیقه وارد کنید و عددها را با ویرگول جدا "
+"کنید."
 
 msgid "Back to library"
 msgstr "بازگشت به کتابخانه"
@@ -441,3 +472,86 @@ msgstr "ساعت : دقیقه : ثانیه"
 
 msgid "Enter a duration greater than zero."
 msgstr "مدت زمانی بیشتر از صفر وارد کنید."
+
+msgid "Details"
+msgstr "جزئیات"
+
+msgid "Expand"
+msgstr "نمایش جزئیات"
+
+msgid "Collapse"
+msgstr "بستن جزئیات"
+
+msgid "Completed items"
+msgstr "موارد تکمیل‌شده"
+
+msgid "Completion date not recorded"
+msgstr "تاریخ تکمیل ثبت نشده است"
+
+msgid "No completed items yet."
+msgstr "هنوز موردی تکمیل نشده است."
+
+msgid "Focus sessions"
+msgstr "جلسه‌های تمرکز"
+
+msgid "Stopped"
+msgstr "پایان"
+
+msgid "No focus sessions yet."
+msgstr "هنوز جلسهٔ تمرکزی ثبت نشده است."
+
+msgid "Tasks"
+msgstr "کارها"
+
+msgid "Completed"
+msgstr "تکمیل‌شده"
+
+msgid "Pending"
+msgstr "در انتظار"
+
+msgid "No tasks for this course."
+msgstr "کاری برای این درس وجود ندارد."
+
+msgid "Another item in this package already has this name."
+msgstr "مورد دیگری در این بسته همین نام را دارد."
+
+msgid "Another course already has this name. Choose a different name."
+msgstr "درس دیگری همین نام را دارد. نام دیگری انتخاب کنید."
+
+msgid ""
+"Reducing quantity removes the last numbered items and their saved data."
+msgstr ""
+"با کاهش تعداد، آخرین موارد شماره‌دار و اطلاعات ذخیره‌شدهٔ آن‌ها حذف می‌شوند."
+
+msgid "Completion date"
+msgstr "تاریخ تکمیل"
+
+msgid "Add completion date"
+msgstr "افزودن تاریخ تکمیل"
+
+msgid "Completion date cannot be in the future."
+msgstr "تاریخ تکمیل نمی‌تواند در آینده باشد."
+
+msgid "View library"
+msgstr "مشاهدهٔ کتابخانه"
+
+msgid "Overall duration"
+msgstr "مدت زمان کل"
+
+msgid "Progressed duration"
+msgstr "مدت زمان تکمیل‌شده"
+
+msgid "completed"
+msgstr "تکمیل‌شده"
+
+msgid "No duration yet"
+msgstr "هنوز مدتی ثبت نشده"
+
+msgid "Overall / Progressed"
+msgstr "کل / تکمیل‌شده"
+
+msgid "Open package"
+msgstr "مشاهدهٔ بسته"
+
+msgid "Add a package to see its progress here."
+msgstr "برای مشاهدهٔ پیشرفت، بسته‌ای به کتابخانه اضافه کنید."

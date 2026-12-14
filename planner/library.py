@@ -1,25 +1,28 @@
 from urllib.parse import urlencode
 
 from django.db import transaction
+from django.contrib.auth.models import User
 from django.db.models import Count, F, Min, Sum, Value, Window
 from django.db.models.functions import Coalesce, NullIf, RowNumber
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import CreateMaterialForm, EditMaterialForm, ItemForms
+from .forms import CreateMaterialForm, EditMaterialForm, EditPackageItemForm, ItemForms
 from .models import LibraryItem
+from .courses import library_course
 from .views import duration, workspace
 
 def section_items(package):
     return package.items.select_related("subject").annotate(
-        section_name=Coalesce(NullIf("section", Value("")), "subject__name", Value(""))
+        section_name=Coalesce(NullIf("section", Value("")), "subject__name", NullIf("title", Value("")), Value(""))
     )
 
 
 def item_section(item):
-    return item.section or (item.subject.name if item.subject_id else "")
+    return item.section or (item.subject.name if item.subject_id else item.title)
 
 
 def package_url(package, section):
@@ -31,25 +34,62 @@ def package_url(package, section):
 
 
 def append_items(package, rows):
-    courses = {course.name.casefold(): course for course in package.owner.subject_set.all()}
     items = []
     for row in rows.cleaned_data:
         if not row:
             continue
         name, quantity = row["name"], row["quantity"]
-        course = courses.get(name.casefold())
+        course = library_course(package.owner, name) if row["add_to_courses"] else None
         for _ in range(quantity):
             items.append(LibraryItem(
                 owner_id=package.owner_id, package=package, kind=package.kind,
                 position=package.total + len(items) + 1,
                 title=name if quantity == 1 else "",
-                section=course.name if course else name if quantity > 1 else "",
+                section=course.name if course else name,
                 subject=course,
             ))
     LibraryItem.objects.bulk_create(items, batch_size=500)
     package.total += len(items)
     package.save(update_fields=["total"])
     return items
+
+
+def update_package_item(package, form):
+    name = form.cleaned_data["name"]
+    quantity = form.cleaned_data["quantity"]
+    course = form.course
+    if course and course.name != name:
+        old_name = course.name
+        course.name = name
+        course.save(update_fields=["name"])
+        # Keep course-labelled sections in other packages in sync as well.
+        package.owner.libraryitem_set.filter(subject=course, section=old_name).update(section=name)
+    if form.cleaned_data["add_to_courses"]:
+        course = course or library_course(package.owner, name)
+    else:
+        course = None
+    kept = form.items[:quantity]
+    package.items.filter(pk__in=[item.pk for item in kept]).update(section=name, subject=course)
+    package.items.filter(pk__in=[item.pk for item in kept], title=form.initial["name"]).update(title=name)
+    if len(kept) == 1:
+        package.items.filter(pk=kept[0].pk).update(title=name)
+    if quantity < len(form.items):
+        package.items.filter(pk__in=[item.pk for item in form.items[quantity:]]).delete()
+        remaining = list(package.items.order_by("position"))
+        package.items.update(position=F("position") + package.total)
+        for position, item in enumerate(remaining, 1):
+            item.position = position
+        LibraryItem.objects.bulk_update(remaining, ["position"], batch_size=500)
+        package.total = len(remaining)
+    else:
+        extra = quantity - len(form.items)
+        LibraryItem.objects.bulk_create([
+            LibraryItem(owner=package.owner, package=package, kind=package.kind,
+                        position=package.total + offset + 1, section=name, subject=course)
+            for offset in range(extra)
+        ], batch_size=500)
+        package.total += extra
+    package.save(update_fields=["total"])
 
 
 @workspace
@@ -60,6 +100,7 @@ def index(request, pk=None):
     targets = owned.select_for_update() if posting else owned.all()
     package = get_object_or_404(targets, pk=pk, total__isnull=False) if pk else None
     editing = request.GET.get("edit", "")
+    editing_group = package is not None and request.GET.get("edit_item") == "1"
     selected = request.GET.get("section")
     section_counts = []
     items = owned.filter(package=package).select_related("subject")
@@ -75,18 +116,37 @@ def index(request, pk=None):
         items = items.annotate(child_seconds=Sum("items__duration_seconds"), child_pages=Sum("items__pages")).order_by("-id")
 
     listing_url = request.path + "?" + (urlencode({"section": selected}) if selected is not None else "")
+    group_form = None
+    if editing_group:
+        if posting:
+            User.objects.select_for_update().get(pk=request.user.pk)
+        group_items = list(section_items(package).filter(section_name=selected).order_by("position"))
+        if not group_items:
+            raise Http404
+        group_form = EditPackageItemForm(
+            request.POST if posting else None, package=package, items=group_items,
+            section_names=[group["section_name"] for group in section_counts if group["section_name"] != selected],
+            initial={"name": selected, "quantity": len(group_items), "add_to_courses": any(item.subject_id for item in group_items)},
+            auto_id="group_%s",
+        )
+        if posting and group_form.is_valid():
+            update_package_item(package, group_form)
+            return redirect(package_url(package, group_form.cleaned_data["name"]))
     if posting and request.POST.get("action") == "completion":
         item_id = request.POST.get("item", "")
         if not item_id.isdecimal():
             raise Http404
         item = get_object_or_404(targets, pk=item_id, package=package)
-        item.done = request.POST.get("done") == "1"
-        item.save(update_fields=["done"])
+        done = request.POST.get("done") == "1"
+        if done != item.done:
+            item.completed_at = timezone.now() if done else None
+        item.done = done
+        item.save(update_fields=["done", "completed_at"])
         if request.headers.get("Accept") == "application/json":
             return JsonResponse({"done": item.done})
         return redirect(listing_url)
     edit_form = None
-    if editing:
+    if editing and not editing_group:
         if not editing.isdecimal():
             raise Http404
         item = package if package and editing == str(pk) else get_object_or_404(targets, pk=editing, package=package)
@@ -105,7 +165,7 @@ def index(request, pk=None):
                 transaction.on_commit(lambda: previous_file.storage.delete(previous_file.name), robust=True)
             return redirect(listing_url)
 
-    data = request.POST if posting and not editing else None
+    data = request.POST if posting and not editing and not editing_group else None
     form = None if package else CreateMaterialForm(data)
     adding = data is not None
     needs_rows = package is not None or (adding and data.get("format") == "package")
@@ -130,7 +190,7 @@ def index(request, pk=None):
     ).annotate(seconds=Sum("duration_seconds")).order_by("item_name")
     return render(request, "library.html", {
         "page": "library", "package": package, "listing": items, "form": form,
-        "edit_form": edit_form, "rows": rows, "sections": section_counts,
+        "edit_form": edit_form, "group_form": group_form, "rows": rows, "sections": section_counts,
         "selected": selected, "listing_url": listing_url,
         "total_time": duration(total_seconds),
         "video_totals": [(row["item_name"], duration(row["seconds"])) for row in video_totals],

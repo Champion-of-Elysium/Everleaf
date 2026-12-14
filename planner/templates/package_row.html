@@ -1,6 +1,8 @@
 {% load i18n %}
 <div class="package-row">
-  <div>{{ row.name.label_tag }}{{ row.name }}{{ row.name.errors }}</div>
+  <div>{{ row.name.label_tag }}{{ row.name }}{{ row.name.errors }}
+    <label class="course-checkbox" for="{{ row.add_to_courses.id_for_label }}">{{ row.add_to_courses }} {{ row.add_to_courses.label }}</label>{{ row.add_to_courses.errors }}
+  </div>
   <div>{{ row.quantity.label_tag }}{{ row.quantity }}{{ row.quantity.errors }}</div>
   <button type="button" class="remove-row" aria-label="{% translate 'Remove' %}">×</button>
 </div>

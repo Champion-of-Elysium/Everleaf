@@ -39,9 +39,17 @@ Open http://127.0.0.1:8000. The native installation stores records in the config
 
 Choose **Single** or **Package** and enter a title. For packages, use **Add item** to list courses, chapters or individual items. A quantity above one creates a named section of numbered entries. You can add more rows later, up to 10,000 items per package.
 
+Check **Add to courses** beside an item row to create or reuse a course with that name and link the row's items to it. Leave it unchecked to keep the items only in the library. Inside a package, select an item tab and choose **Edit item** to change its name, quantity, and course link together. Renaming a linked item also renames its course. Unchecking the option removes the group's course links without deleting the course. Increasing quantity adds entries; reducing it removes the last entries and their saved data. Individual numbered entries retain their metadata editor without a course checkbox. **Edit package** remains available on the library list.
+
+The dashboard's **Library progress** overview shows overall and progressed durations in **HH:MM:SS**, with expandable package totals and their courses, chapters or items. Progressed duration sums completed items with a saved duration. The course table shows the same totals for linked materials, alongside time recorded with the study timer. Package containers are not counted again, and marking a package itself complete does not change its individual items' progress.
+
+Each course has one summary row. Choose **Expand** for its completed items and completion dates, focus sessions with their dates and durations, and tasks with scheduled dates and status. Stopping the focus timer saves the session; study time sums the course's sessions, including elapsed time from a running session. Completion dates are recorded for newly completed items. For older completions, use **+** beside the missing date to choose and save a completion date. Unchecking an item clears its completion date. Completed-item titles display their original saved text. Use the three-dot control on the library list to edit a package.
+
 Check an item to save its completion. Use its **⋮** control to edit its duration or page count, notes and one private handout up to 20 MB. Bundled items keep their existing title and course/section when metadata is edited. Package information contains only **Title** and **Notes**. Standalone materials also allow editing their title and choosing a course or custom section name.
 
 Inside a package, choose a course or section tab. Each tab displays all its checkboxes on one page, numbered from 1 in an aligned grid. Enter durations as hours, minutes and seconds; optional duration tags use **HH:MM:SS**. Numbers are plain text; the **⋮** control opens the item's metadata. The content type appears beside **Package contents**.
 
 Run `.\.venv\Scripts\python manage.py test` to check the main workflows. Compiled styles are included. After changing CSS or Tailwind classes, run `npm ci` and `npm run build`.
+
+Run `npm run test:js` for browser-script regression tests, including the completion-date item ID. For the optional full Firefox workflow, install Playwright in the development environment (`python -m pip install playwright` and `python -m playwright install firefox`) and run `python tests/browser_workflows.py` with the usual Django database settings. It uses a separate test database and checks date saving, timers, tasks, package editing, and course totals.
 

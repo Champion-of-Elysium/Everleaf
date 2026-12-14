@@ -69,6 +69,7 @@ class LibraryItem(models.Model):
     position = models.PositiveIntegerField(null=True)
     section = models.CharField(max_length=100, blank=True)
     done = models.BooleanField(default=False)
+    completed_at = models.DateTimeField(null=True, blank=True)
     duration_seconds = models.PositiveBigIntegerField(null=True, blank=True)
     pages = models.PositiveIntegerField(null=True, blank=True)
     note = models.TextField(max_length=2000, blank=True)

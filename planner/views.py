@@ -1,4 +1,5 @@
 from datetime import date, datetime, time
+from collections import defaultdict
 from functools import wraps
 from urllib.parse import urlencode
 
@@ -16,8 +17,9 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from .forms import CourseForms, ProfileForm, ShamsiDayForm, TaskForm
+from .forms import CompletionDateForm, CourseForms, ProfileForm, ShamsiDayForm, TaskForm
 from .models import LibraryItem, Session, StudyProfile, Task
+from .progress import duration_totals, package_overview
 
 
 def register(request):
@@ -102,10 +104,16 @@ def dashboard(request):
     studied = sum(((s.end or now) - max(s.start, midnight)).total_seconds()
                   for s in sessions.filter(Q(end__gt=midnight) | Q(end=None), start__lte=now))
     video = request.user.libraryitem_set.filter(kind=LibraryItem.Kind.VIDEO, total=None).aggregate(seconds=Sum("duration_seconds"), count=Count("id"))
+    library_progress = request.user.libraryitem_set.filter(total=None).aggregate(**duration_totals())
+    overdue = user_tasks.filter(day__lt=today, done=False)
     return render(request, "dashboard.html", {
         "page": "dashboard", "today": today, "day": day, "tasks": tasks,
         "planned": planned, "study_time": duration(studied), "video": video,
         "video_time": duration(video["seconds"] or 0),
+        "library_progress": library_progress,
+        "remaining_time": duration(library_progress["overall_seconds"] - library_progress["progressed_seconds"]),
+        "overdue_count": overdue.count(), "overdue_day": overdue.order_by("day").values_list("day", flat=True).first(),
+        "packages": package_overview(request.user),
         "subjects": request.user.subject_set.order_by("id"), "active": sessions.filter(end=None).select_related("subject").first(),
         "recent": [(s, duration(s.seconds)) for s in sessions.exclude(end=None).select_related("subject").order_by("-end")[:5]],
     })
@@ -113,12 +121,53 @@ def dashboard(request):
 
 @workspace
 def subjects(request):
+    date_item = None
+    date_form = CompletionDateForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST":
+        item_id = request.POST.get("item", "")
+        if not item_id.isdecimal():
+            raise Http404
+        date_item = get_object_or_404(
+            request.user.libraryitem_set, pk=item_id, total=None, done=True,
+            subject__owner=request.user,
+        )
+        if date_form.is_valid():
+            completed_at = timezone.make_aware(datetime.combine(date_form.cleaned_data["completion_date"], time.min))
+            request.user.libraryitem_set.filter(pk=date_item.pk, done=True, completed_at=None).update(completed_at=completed_at)
+            return redirect(reverse("subjects") + f"?course={date_item.subject_id}#course-details-{date_item.subject_id}")
+    expanded_course = str(date_item.subject_id) if date_item else request.GET.get("course", "")
     totals = {}
+    focus_sessions = defaultdict(list)
+    completed_items = defaultdict(list)
+    course_tasks = defaultdict(list)
     now = timezone.now()
-    for s in request.user.session_set.all():
-        totals[s.subject_id] = totals.get(s.subject_id, 0) + ((s.end or now) - s.start).total_seconds()
-    rows = [(s, duration(totals.get(s.pk, 0))) for s in request.user.subject_set.order_by("id")]
-    return render(request, "subjects.html", {"page": "subjects", "rows": rows})
+    for session in request.user.session_set.order_by("-start"):
+        seconds = int(((session.end or now) - session.start).total_seconds())
+        totals[session.subject_id] = totals.get(session.subject_id, 0) + seconds
+        focus_sessions[session.subject_id].append((session, duration(seconds)))
+    for item in request.user.libraryitem_set.filter(total=None, done=True, subject__isnull=False).select_related("package").order_by("-completed_at", "-id"):
+        item.completion_day = timezone.localdate(item.completed_at) if item.completed_at else None
+        completed_items[item.subject_id].append(item)
+    for task in Task.objects.filter(subject__owner=request.user).order_by("-day", "-id"):
+        course_tasks[task.subject_id].append(task)
+    progress = {
+        row["subject_id"]: row
+        for row in request.user.libraryitem_set.filter(total=None, subject__isnull=False)
+        .values("subject_id").annotate(**duration_totals())
+    }
+    rows = []
+    for course in request.user.subject_set.order_by("id"):
+        content = progress.get(course.pk, {})
+        course.overall_seconds = content.get("overall_seconds", 0)
+        course.progressed_seconds = content.get("progressed_seconds", 0)
+        course.focus_sessions = focus_sessions[course.pk]
+        course.completed_items = completed_items[course.pk]
+        course.tasks = course_tasks[course.pk]
+        course.expanded = str(course.pk) == expanded_course
+        rows.append((course, duration(totals.get(course.pk, 0))))
+    return render(request, "subjects.html", {
+        "page": "subjects", "rows": rows, "date_form": date_form, "date_item": date_item,
+    })
 
 
 def form_error(request, form, back):

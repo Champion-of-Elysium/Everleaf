@@ -94,7 +94,81 @@
 .item-note summary { padding: 5px 0; color: var(--green); }
 .item-note p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .file-link { display: block; overflow-wrap: anywhere; }
-.package-row { display: grid; grid-template-columns: minmax(0, 1fr) 82px 26px; align-items: end; gap: 8px; }
+.package-row { display: grid; grid-template-columns: minmax(0, 1fr) 82px 26px; align-items: start; gap: 8px; }
+.package-row .remove-row { margin-top: 40px; }
+.fields .course-checkbox { display: flex; align-items: center; gap: 8px; margin-top: 8px; cursor: pointer; }
+.course-checkbox input[type=checkbox], #material-dialog .course-checkbox input[type=checkbox] { width: 16px; height: 16px; margin: 0; padding: 0; accent-color: var(--green); flex-shrink: 0; }
+.duration-pair { display: inline-block; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.package-overview .section-head { flex-wrap: wrap; gap: 8px 16px; }
+.progress-library-link { color: var(--green); font-size: 13px; font-weight: 650; white-space: nowrap; }
+.progress-library-link:hover { text-decoration: underline; }
+.progress-overall { margin-top: 20px; padding: 18px; border-radius: 10px; background: #f0f5eb; }
+.progress-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 16px; }
+.progress-metrics > div + div { border-inline-start: 1px solid #d6e1d0; padding-inline-start: 18px; }
+.progress-metrics small { display: block; margin-bottom: 4px; }
+@media (max-width: 480px) { .progress-metrics small { min-height: 2.8em; } }
+.progress-metrics strong { display: inline-block; font-size: clamp(19px, 2.2vw, 26px); font-weight: 650; letter-spacing: -.6px; font-variant-numeric: tabular-nums; }
+.library-progress-bar { display: block; width: 100%; height: 6px; border: 0; border-radius: 10px; overflow: hidden; appearance: none; background: #e4ebe1; color: var(--green); }
+.library-progress-bar::-webkit-progress-bar { background: #e4ebe1; border-radius: 10px; }
+.library-progress-bar::-webkit-progress-value { background: #528364; border-radius: 10px; }
+.library-progress-bar::-moz-progress-bar { background: #528364; border-radius: 10px; }
+.progress-caption, .progress-package-duration, .progress-detail-heading, .progress-group-info { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; }
+.progress-caption { margin-top: 9px; }
+.progress-caption b { color: #376146; font-size: 12px; font-weight: 650; }
+.progress-packages { display: grid; gap: 10px; margin-top: 18px; }
+.package-overview .package-progress { margin: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.package-progress summary { display: block; padding: 15px 16px; list-style: none; }
+.package-progress summary::-webkit-details-marker { display: none; }
+.package-progress summary:hover { background: #f8faf6; }
+.package-progress summary:focus-visible { outline-offset: -3px; }
+.progress-package-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 13px; }
+.progress-package-copy { flex: 1; min-width: 0; }
+.progress-package-copy b { display: block; font-size: 14px; font-weight: 650; }
+.progress-package-copy small { display: block; font-size: 12px; margin-top: 3px; }
+.progress-percent { flex-shrink: 0; padding: 3px 8px; border-radius: 6px; background: #edf4e9; color: #376146; font-size: 12px; font-variant-numeric: tabular-nums; }
+.progress-chevron { width: 7px; height: 7px; flex-shrink: 0; border: solid #7d8c80; border-width: 0 1.5px 1.5px 0; border-radius: 0; background: none; transform: rotate(45deg); margin: 0 3px 4px; }
+.package-progress[open] .progress-chevron { transform: rotate(225deg); margin-bottom: 0; }
+.progress-package-duration { margin-top: 9px; }
+.progress-package-duration small { font-size: 11px; }
+.progress-package-duration b { font-size: 12px; font-weight: 550; color: #53665a; }
+.progress-package-details { padding: 12px 16px 5px; border-top: 1px solid var(--border); background: #fafcf8; }
+.progress-detail-heading { margin-bottom: 6px; }
+.progress-detail-heading > small { font-size: 11px; font-weight: 650; }
+.progress-group { display: block; padding: 11px 0; border-bottom: 1px solid #e8ede7; }
+.progress-group:last-child { border-bottom: 0; }
+.progress-group:hover b { color: var(--green); text-decoration: underline; }
+.progress-group-info { margin-bottom: 7px; }
+.progress-group-info b { font-size: 13px; font-weight: 550; overflow-wrap: anywhere; }
+.progress-group-info small { font-size: 11px; }
+.progress-group .library-progress-bar { height: 3px; }
+.progress-footnote { margin-top: 13px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.progress-empty { display: grid; justify-items: center; gap: 6px; padding: 20px 12px; text-align: center; color: var(--muted); border: 1px dashed var(--border); border-radius: 10px; }
+.progress-empty b { font-size: 14px; font-weight: 550; }
+.course-entry th { background: transparent; font-weight: normal; }
+.course-entry small { display: block; }
+.course-toggle { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid #dce5d8; border-radius: 7px; background: #fff; color: #48604d; }
+.course-toggle::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: 0 2px 3px; }
+.course-toggle:hover, .course-toggle[aria-expanded=true] { background: #eaf2e5; border-color: #ccdcca; color: #2e654a; }
+.course-toggle[aria-expanded=true]::after { transform: rotate(225deg); margin-bottom: -2px; }
+.course-entry:has(.course-toggle[aria-expanded=true]) { background: #f4f8f0; }
+.course-details-row > td { padding: 14px; background: #f4f8f0; }
+.course-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.course-details > section { min-width: 0; padding: 15px; background: #fff; border: 1px solid #e0e7dc; border-radius: 9px; }
+.course-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #edf1e9; }
+.course-detail-heading h3 { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 650; }
+.course-detail-heading .icon { width: 16px; height: 16px; color: #578064; }
+.course-detail-heading > span { min-width: 22px; padding: 1px 6px; border-radius: 5px; background: #f0f5eb; color: #5a705e; text-align: center; font-size: 11px; font-variant-numeric: tabular-nums; }
+.course-details .entry:first-of-type { margin-top: 0; }
+.course-details .entry { padding: 12px 0; font-size: 13px; }
+.course-details .entry:last-child { padding-bottom: 0; }
+.course-details .entry small { margin-top: 4px; font-size: 11px; }
+.course-details .entry b, .course-details .entry strong { font-weight: 600; }
+.course-details .empty { margin: 14px 0 2px; font-size: 12px; line-height: 1.7; }
+.course-details .completion-date-line { display: flex; align-items: center; gap: 8px; }
+.add-completion-date { width: 30px; height: 30px; padding: 0; font-size: 20px; flex-shrink: 0; }
+.course-details .entry { align-items: start; }
+.course-details .entry > div { min-width: 0; overflow-wrap: anywhere; }
+.course-details .entry > strong, .course-details .pill { flex-shrink: 0; }
 .package-row:only-child .remove-row { visibility: hidden; }
 .remove-row { font-size: 22px; color: var(--muted); line-height: 42px; }
 #package-rows small { display: block; margin-top: 10px; }

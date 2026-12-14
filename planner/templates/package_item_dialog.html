@@ -1,0 +1,24 @@
+{% load i18n %}
+<dialog id="material-dialog" aria-labelledby="edit-heading" data-back="{{ listing_url }}">
+  <div class="section-head">
+    <h2 id="edit-heading">{% translate 'Edit item' %}</h2>
+    <a class="close" href="{{ listing_url }}" aria-label="{% translate 'Close dialog' %}">×</a>
+  </div>
+  <form class="fields" id="edit-material" method="post" action="{{ listing_url }}&amp;edit_item=1">
+    {% csrf_token %}
+    {{ group_form.non_field_errors }}
+    {% for field in group_form %}
+      <div>
+        {% if field.name == 'add_to_courses' %}
+          <label class="course-checkbox" for="{{ field.id_for_label }}">{{ field }} {{ field.label }}</label>
+        {% else %}{{ field.label_tag }}{{ field }}{% endif %}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <small>{% translate 'Reducing quantity removes the last numbered items and their saved data.' %}</small>
+    <div class="dialog-actions">
+      <a href="{{ listing_url }}">{% translate 'Cancel' %}</a>
+      <button class="primary">{% translate 'Save changes' %}</button>
+    </div>
+  </form>
+</dialog>

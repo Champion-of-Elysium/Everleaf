@@ -79,6 +79,7 @@ class WorkspaceTests(TestCase):
         self.client.post(url, {
             "items-TOTAL_FORMS": 1, "items-INITIAL_FORMS": 0,
             "items-0-name": self.subject.name, "items-0-quantity": 1,
+            "items-0-add_to_courses": "on",
         })
         last = package.items.get(position=1001)
         self.assertEqual(last.subject, self.subject)
@@ -89,6 +90,86 @@ class WorkspaceTests(TestCase):
         self.assertEqual(package.items.get(position=1000).pk, last.pk)
         self.client.post(f"/library/{package.pk}/delete/")
         self.assertFalse(LibraryItem.objects.exists())
+
+    def test_library_courses_are_opt_in_and_reused_within_workspace(self):
+        other = User.objects.create_user(username="other-course-owner")
+        foreign = other.subject_set.create(name="Physics")
+        data = {
+            "kind": "video", "format": "package", "title": "Lessons",
+            "items-TOTAL_FORMS": 4, "items-INITIAL_FORMS": 0,
+            "items-0-name": "Physics", "items-0-quantity": 2, "items-0-add_to_courses": "on",
+            "items-1-name": "PHYSICS", "items-1-quantity": 1, "items-1-add_to_courses": "on",
+            "items-2-name": "Botany", "items-2-quantity": 1,
+            "items-3-name": "Chapter", "items-3-quantity": 1,
+        }
+        self.assertEqual(self.client.post("/library/", data).status_code, 302)
+        package = self.user.libraryitem_set.get(total=5)
+        course = self.user.subject_set.get(name="Physics")
+        self.assertNotEqual(course.pk, foreign.pk)
+        self.assertEqual(package.items.filter(subject=course).count(), 3)
+        self.assertEqual(package.items.filter(subject=None).count(), 2)
+        self.assertEqual(self.user.subject_set.count(), 2)
+        self.assertContains(self.client.get(f"/library/package/{package.pk}/"), 'name="items-0-add_to_courses"')
+
+        item = package.items.get(position=4)
+        url = f"/library/package/{package.pk}/?section=Botany&edit_item=1"
+        self.assertFalse(self.client.get(url).context["group_form"]["add_to_courses"].value())
+        self.client.post(url, {"name": "Botany", "quantity": 1, "add_to_courses": "on"})
+        item.refresh_from_db()
+        self.assertEqual(item.subject, self.subject)
+        self.assertTrue(self.client.get(url).context["group_form"]["add_to_courses"].value())
+        self.client.post(url, {"name": "Botany", "quantity": 1})
+        item.refresh_from_db()
+        self.assertIsNone(item.subject)
+        self.assertTrue(self.user.subject_set.filter(pk=self.subject.pk).exists())
+
+        item = package.items.get(position=5)
+        self.client.post(f"/library/package/{package.pk}/?section=Chapter&edit_item=1", {
+            "name": "Chapter", "quantity": 1, "add_to_courses": "on",
+        })
+        item.refresh_from_db()
+        self.assertEqual(item.subject.name, "Chapter")
+
+    def test_course_name_validation_does_not_create_partial_records(self):
+        data = {
+            "kind": "video", "format": "package", "title": "Lessons",
+            "items-TOTAL_FORMS": 1, "items-INITIAL_FORMS": 0,
+            "items-0-name": "x" * 91, "items-0-quantity": 1, "items-0-add_to_courses": "on",
+        }
+        self.assertContains(self.client.post("/library/", data), "Course names must be 90 characters or fewer.")
+        self.assertFalse(self.user.libraryitem_set.exists())
+        item = self.user.libraryitem_set.create(title="x" * 91)
+        response = self.client.post(f"/library/?edit={item.pk}", {
+            "kind": "video", "title": item.title, "add_to_courses": "on",
+        })
+        self.assertIn("add_to_courses", response.context["edit_form"].errors)
+        self.assertEqual(self.user.subject_set.count(), 1)
+
+    def test_dashboard_and_courses_measure_completed_item_duration(self):
+        package = self.user.libraryitem_set.create(title="Lessons", total=4, done=True, duration_seconds=9999)
+        done = package.items.create(owner=self.user, position=1, section="Botany", subject=self.subject, duration_seconds=61, done=True)
+        package.items.create(owner=self.user, position=2, section="Botany", subject=self.subject, duration_seconds=3600)
+        package.items.create(owner=self.user, position=3, title="Introduction", duration_seconds=5, done=True)
+        package.items.create(owner=self.user, position=4, title="No duration", done=True)
+        self.user.libraryitem_set.create(title="Audio", kind="audio", subject=self.subject, duration_seconds=30, done=True)
+        other = User.objects.create_user(username="other-progress-owner")
+        other.libraryitem_set.create(title="Private", duration_seconds=9999, done=True)
+        empty_course = self.user.subject_set.create(name="Empty")
+
+        response = self.client.get("/")
+        self.assertEqual(response.context["library_progress"], {"overall_seconds": 3696, "progressed_seconds": 96})
+        overview = response.context["packages"][0]
+        self.assertEqual((overview.overall_seconds, overview.progressed_seconds), (3666, 66))
+        self.assertEqual(len(overview.groups), 3)
+        self.assertContains(response, "01:01:06 / 00:01:06")
+        self.assertContains(response, "01:01:01 / 00:01:01")
+        self.assertNotContains(response, "Private")
+        courses = {course.pk: course for course, studied in self.client.get("/subjects/").context["rows"]}
+        self.assertEqual((courses[self.subject.pk].overall_seconds, courses[self.subject.pk].progressed_seconds), (3691, 91))
+        self.assertEqual((courses[empty_course.pk].overall_seconds, courses[empty_course.pk].progressed_seconds), (0, 0))
+        self.client.post(f"/library/package/{package.pk}/", {"action": "completion", "item": done.pk})
+        self.assertEqual(self.client.get("/").context["library_progress"]["progressed_seconds"], 35)
+        self.assertContains(self.client.get("/subjects/"), "01:01:31 / 00:00:30")
 
     def test_package_metadata_only_updates_title_and_notes(self):
         package = LibraryItem.objects.create(owner=self.user, title="Course", total=2, subject=self.subject)
@@ -151,7 +232,7 @@ class WorkspaceTests(TestCase):
         item = LibraryItem.objects.create(owner=self.user, title="Lesson", subject=self.subject)
         url = f"/library/?edit={item.pk}"
         data = {"kind": "video", "title": "Lesson", "duration_seconds_minutes": 15}
-        self.client.post(url, {**data, "section": "  botany  "})
+        self.client.post(url, {**data, "section": "  botany  ", "add_to_courses": "on"})
         item.refresh_from_db()
         self.assertEqual((item.subject, item.section), (self.subject, "Botany"))
         self.assertContains(self.client.get(url), 'value="Botany"')
@@ -288,7 +369,7 @@ class WorkspaceTests(TestCase):
         self.assertNotIn("title", form.fields)
         self.assertNotIn("section", form.fields)
         upload = SimpleUploadedFile("lecture.pdf", b"private handout")
-        data = {"title": "Lesson", "section": "Plants", "duration_seconds_minutes": 42, "note": "Review", "handout": upload}
+        data = {"title": "Lesson", "section": "Plants", "duration_seconds_minutes": 42, "note": "Review", "handout": upload, "add_to_courses": "on"}
         self.assertEqual(self.client.post(url, data).status_code, 302)
         item.refresh_from_db()
         self.assertEqual((item.title, item.duration_seconds, item.note, item.section), ("Existing title", 2520, "Review", "Intro"))
@@ -390,7 +471,7 @@ class WorkspaceTests(TestCase):
 class LibraryDurationMigrationTests(TransactionTestCase):
     def test_existing_minutes_are_converted_without_losing_values(self):
         previous = [("planner", "0008_libraryitem_done")]
-        latest = [("planner", "0009_library_duration_seconds")]
+        latest = [("planner", "0010_libraryitem_completed_at")]
         executor = MigrationExecutor(connection)
         executor.migrate(previous)
         self.addCleanup(lambda: MigrationExecutor(connection).migrate(latest))

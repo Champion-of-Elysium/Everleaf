@@ -1,0 +1,45 @@
+{% load i18n planner_locale %}
+<div class="course-details">
+  <section>
+    <div class="course-detail-heading"><h3>{% include 'icon.html' with name='check' %}{% translate 'Completed items' %}</h3><span>{{ course.completed_items|length|digits }}</span></div>
+    {% for item in course.completed_items %}
+      <div class="entry">
+        <div>
+          <b dir="auto">{% if item.title %}{{ item.title }}{% else %}{{ item.get_kind_display }} {{ item.position|digits }}{% endif %}</b>
+          {% if item.package %}<small dir="auto">{{ item.package.title|local_text }}{% if item.section %} · {{ item.section|local_text }}{% endif %}</small>{% endif %}
+          <small class="completion-date-line">
+            {% if item.completed_at %}{{ item.completion_day|plan_date:'full' }}{% else %}
+              {% translate 'Completion date not recorded' %}
+              <button type="button" class="secondary-action add-completion-date" data-completion-date data-item="{{ item.pk }}" aria-label="{% translate 'Add completion date' %}" title="{% translate 'Add completion date' %}">+</button>
+            {% endif %}
+          </small>
+        </div>
+        {% if item.duration_seconds %}<strong class="duration-pair" dir="ltr">{{ item.duration_seconds|duration_clock }}</strong>{% endif %}
+      </div>
+    {% empty %}<p class="empty">{% translate 'No completed items yet.' %}</p>{% endfor %}
+  </section>
+  <section>
+    <div class="course-detail-heading"><h3>{% include 'icon.html' with name='timer' %}{% translate 'Focus sessions' %}</h3><span>{{ course.focus_sessions|length|digits }}</span></div>
+    {% for session, elapsed in course.focus_sessions %}
+      <div class="entry">
+        <div>
+          <b>{{ session.start|plan_date:'session' }}</b>
+          <small>{% if session.end %}{% translate 'Stopped' %} · {{ session.end|plan_date:'session' }}{% else %}{% translate 'Running' %}{% endif %}</small>
+        </div>
+        <strong>{{ elapsed|digits }}</strong>
+      </div>
+    {% empty %}<p class="empty">{% translate 'No focus sessions yet.' %}</p>{% endfor %}
+  </section>
+  <section>
+    <div class="course-detail-heading"><h3>{% include 'icon.html' with name='list' %}{% translate 'Tasks' %}</h3><span>{{ course.tasks|length|digits }}</span></div>
+    {% for task in course.tasks %}
+      <div class="entry">
+        <div>
+          <b dir="auto">{{ task.title|local_text }}</b>
+          <small><a href="{% url 'dashboard' %}?day={{ task.day|date:'Y-m-d' }}">{{ task.day|plan_date:'full' }}</a> · {{ task.minutes|digits }} {% translate 'min' %}</small>
+        </div>
+        <span class="pill">{% if task.done %}{% translate 'Completed' %}{% else %}{% translate 'Pending' %}{% endif %}</span>
+      </div>
+    {% empty %}<p class="empty">{% translate 'No tasks for this course.' %}</p>{% endfor %}
+  </section>
+</div>

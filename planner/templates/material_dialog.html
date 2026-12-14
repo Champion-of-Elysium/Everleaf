@@ -13,7 +13,9 @@
     {{ edit_form.non_field_errors }}
     {% for field in edit_form %}
       <div data-field="{{ field.name }}">
-        {{ field.label_tag }}{{ field }}
+        {% if field.name == 'add_to_courses' %}
+          <label class="course-checkbox" for="{{ field.id_for_label }}">{{ field }} {{ field.label }}</label>
+        {% else %}{{ field.label_tag }}{{ field }}{% endif %}
         {% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
         {% if field.name == 'handout' %}
           <small>{% translate 'Up to 20 MB' %}</small>

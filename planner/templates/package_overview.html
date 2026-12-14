@@ -1,0 +1,64 @@
+{% load i18n planner_locale %}
+<section class="panel package-overview">
+  <div class="section-head">
+    <div class="heading">{% include 'icon.html' with name='book' %}<h2>{% translate 'Library progress' %}</h2></div>
+    <a class="progress-library-link" href="{% url 'library' %}">{% translate 'View library' %}</a>
+  </div>
+  <div class="progress-overall">
+    <div class="progress-metrics">
+      <div><small>{% translate 'Overall duration' %}</small><strong dir="ltr">{{ library_progress.overall_seconds|duration_clock }}</strong></div>
+      <div><small>{% translate 'Progressed duration' %}</small><strong dir="ltr">{{ library_progress.progressed_seconds|duration_clock }}</strong></div>
+    </div>
+    <progress class="library-progress-bar" value="{{ library_progress.progressed_seconds }}" max="{{ library_progress.overall_seconds|default:1 }}" aria-label="{% translate 'Library progress' %}"></progress>
+    <div class="progress-caption">
+      <small>{% translate 'All materials' %}</small>
+      {% if library_progress.overall_seconds %}
+        {% widthratio library_progress.progressed_seconds library_progress.overall_seconds 100 as overall_percent %}
+        <b>{{ overall_percent|digits }}% {% translate 'completed' %}</b>
+      {% else %}<small>{% translate 'No duration yet' %}</small>{% endif %}
+    </div>
+  </div>
+  <div class="progress-packages">
+  {% for package in packages %}
+    <details class="package-progress">
+      <summary>
+        <div class="progress-package-heading">
+          <div class="progress-package-copy">
+            <b dir="auto">{{ package.title|local_text }}</b>
+            <small>{{ package.get_kind_display }} · {{ package.total|digits }} {% translate 'items' %}</small>
+          </div>
+          {% if package.overall_seconds %}{% widthratio package.progressed_seconds package.overall_seconds 100 as package_percent %}<strong class="progress-percent">{{ package_percent|digits }}%</strong>{% endif %}
+          <i class="progress-chevron" aria-hidden="true"></i>
+        </div>
+        <progress class="library-progress-bar" value="{{ package.progressed_seconds }}" max="{{ package.overall_seconds|default:1 }}" aria-label="{{ package.title }}"></progress>
+        <div class="progress-package-duration">
+          <small>{% translate 'Overall / Progressed' %}</small>
+          <b class="duration-pair" dir="ltr">{{ package.overall_seconds|duration_clock }} / {{ package.progressed_seconds|duration_clock }}</b>
+        </div>
+      </summary>
+      <div class="progress-package-details">
+        <div class="progress-detail-heading">
+          <small>{% translate 'Package contents' %}</small>
+          <a class="progress-library-link" href="{% url 'package' package.pk %}">{% translate 'Open package' %}</a>
+        </div>
+      {% for group in package.groups %}
+        <a class="progress-group" href="{% url 'package' package.pk %}?section={{ group.section_name|urlencode }}">
+          <div class="progress-group-info">
+            <b dir="auto">{% if group.item_name %}{{ group.item_name|local_text }}{% else %}{% translate 'Item' %} {{ group.first|digits }}{% endif %}</b>
+            <small class="duration-pair" dir="ltr">{{ group.overall_seconds|duration_clock }} / {{ group.progressed_seconds|duration_clock }}</small>
+          </div>
+          <progress class="library-progress-bar" value="{{ group.progressed_seconds }}" max="{{ group.overall_seconds|default:1 }}" aria-label="{% if group.item_name %}{{ group.item_name }}{% else %}{% translate 'Item' %} {{ group.first|digits }}{% endif %}"></progress>
+        </a>
+      {% endfor %}
+      </div>
+    </details>
+  {% empty %}
+    <div class="progress-empty">
+      {% include 'icon.html' with name='book' %}
+      <b>{% translate 'No packages yet.' %}</b>
+      <small>{% translate 'Add a package to see its progress here.' %}</small>
+    </div>
+  {% endfor %}
+  </div>
+  <p class="progress-footnote">{% translate 'Progressed duration is the duration of completed items.' %}</p>
+</section>
