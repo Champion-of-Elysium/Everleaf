@@ -51,6 +51,19 @@ def handout_path(instance, filename):
     return f"handouts/{instance.owner_id}/{uuid4().hex}/{Path(filename).name}"
 
 
+class LibraryGroup(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    package = models.ForeignKey("LibraryItem", on_delete=models.CASCADE, null=True, blank=True, related_name="item_groups")
+    section = models.CharField(max_length=100, blank=True)
+    name = models.CharField(max_length=160)
+    note = models.TextField(max_length=2000, blank=True)
+    handout = models.FileField(upload_to=handout_path, max_length=300, blank=True)
+
+    @property
+    def filename(self):
+        return Path(self.handout.name).name if self.handout else ""
+
+
 class LibraryItem(models.Model):
     class Kind(models.TextChoices):
         VIDEO = "video", _("Video")
@@ -68,6 +81,7 @@ class LibraryItem(models.Model):
     package = models.ForeignKey("self", on_delete=models.CASCADE, null=True, related_name="items")
     position = models.PositiveIntegerField(null=True)
     section = models.CharField(max_length=100, blank=True)
+    group = models.ForeignKey(LibraryGroup, on_delete=models.SET_NULL, null=True, blank=True, related_name="items")
     done = models.BooleanField(default=False)
     completed_at = models.DateTimeField(null=True, blank=True)
     duration_seconds = models.PositiveBigIntegerField(null=True, blank=True)
@@ -86,6 +100,7 @@ class LibraryItem(models.Model):
 
 
 @receiver(post_delete, sender=LibraryItem)
+@receiver(post_delete, sender=LibraryGroup)
 def delete_handout(sender, instance, **kwargs):
     if instance.handout:
         transaction.on_commit(lambda: instance.handout.delete(save=False), robust=True)

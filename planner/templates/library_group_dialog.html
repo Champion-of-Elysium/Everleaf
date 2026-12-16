@@ -1,0 +1,30 @@
+{% load i18n %}
+<dialog id="material-dialog" aria-labelledby="edit-heading" data-back="{{ listing_url }}">
+  <div class="section-head">
+    <h2 id="edit-heading">{% if notes_group_form.instance.pk %}{% translate 'Edit group' %}{% else %}{% translate 'Add group' %}{% endif %}</h2>
+    <a class="close" href="{{ listing_url }}" aria-label="{% translate 'Close dialog' %}">×</a>
+  </div>
+  <form class="fields" id="edit-material" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ notes_group_form.non_field_errors }}
+    {% for field in notes_group_form %}
+      <div{% if field.name == 'members' %} class="group-members"{% endif %}>
+        {{ field.label_tag }}{{ field }}{{ field.errors }}
+        {% if field.name == 'handout' %}
+          <small>{% translate 'Up to 20 MB' %}</small>
+          {% if notes_group_form.instance.handout %}<a class="file-link" href="{% url 'group_handout' notes_group_form.instance.pk %}">{{ notes_group_form.instance.filename }}</a>{% endif %}
+        {% endif %}
+      </div>
+    {% endfor %}
+    <div class="dialog-actions">
+      <a href="{{ listing_url }}">{% translate 'Cancel' %}</a>
+      <button class="primary">{% translate 'Save changes' %}</button>
+    </div>
+  </form>
+  {% if notes_group_form.instance.pk %}
+    <form class="mt-4" method="post" data-confirm="{% translate 'Remove this group? Its items will be kept.' %}">
+      {% csrf_token %}<input type="hidden" name="action" value="delete_group">
+      <button class="text-btn">{% translate 'Remove group' %}</button>
+    </form>
+  {% endif %}
+</dialog>

@@ -1,4 +1,4 @@
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from collections import defaultdict
 from functools import wraps
 from urllib.parse import urlencode
@@ -104,7 +104,12 @@ def dashboard(request):
     studied = sum(((s.end or now) - max(s.start, midnight)).total_seconds()
                   for s in sessions.filter(Q(end__gt=midnight) | Q(end=None), start__lte=now))
     video = request.user.libraryitem_set.filter(kind=LibraryItem.Kind.VIDEO, total=None).aggregate(seconds=Sum("duration_seconds"), count=Count("id"))
-    library_progress = request.user.libraryitem_set.filter(total=None).aggregate(**duration_totals())
+    library_progress = request.user.libraryitem_set.filter(total=None).aggregate(
+        **duration_totals(),
+        **{name: Sum("duration_seconds", default=0, filter=Q(
+            done=True, completed_at__gte=midnight - timedelta(days=days - 1), completed_at__lte=now,
+        )) for name, days in (("today_seconds", 1), ("week_seconds", 7), ("month_seconds", 30))},
+    )
     overdue = user_tasks.filter(day__lt=today, done=False)
     return render(request, "dashboard.html", {
         "page": "dashboard", "today": today, "day": day, "tasks": tasks,

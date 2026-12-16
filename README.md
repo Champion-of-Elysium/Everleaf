@@ -45,11 +45,15 @@ The dashboard's **Library progress** overview shows overall and progressed durat
 
 Each course has one summary row. Choose **Expand** for its completed items and completion dates, focus sessions with their dates and durations, and tasks with scheduled dates and status. Stopping the focus timer saves the session; study time sums the course's sessions, including elapsed time from a running session. Completion dates are recorded for newly completed items. For older completions, use **+** beside the missing date to choose and save a completion date. Unchecking an item clears its completion date. Completed-item titles display their original saved text. Use the three-dot control on the library list to edit a package.
 
-Check an item to save its completion. Use its **⋮** control to edit its duration or page count, notes and one private handout up to 20 MB. Bundled items keep their existing title and course/section when metadata is edited. Package information contains only **Title** and **Notes**. Standalone materials also allow editing their title and choosing a course or custom section name.
+Choose **Add group** inside a package section, name it, and select its items. New groups are only available for package items. **Edit group** lets you change its name, members, shared notes, and one private handwritten-notes upload up to 20 MB. Removing a group keeps its items. Existing item notes and uploads move into individual groups when migration 0011 runs; previously saved library groups remain accessible.
+
+Check an item to save its completion and strike through its duration in a fainter color. Its **⋮** editor contains only duration. **Video time by item** displays total and completed durations and updates as you check or uncheck items. The dashboard's overall **Library progress** also shows completed duration for today, the last 7 days, and the last 30 days, including today in Asia/Tehran time. Older checked items without completion dates remain in all-time progress until a date is supplied.
 
 Inside a package, choose a course or section tab. Each tab displays all its checkboxes on one page, numbered from 1 in an aligned grid. Enter durations as hours, minutes and seconds; optional duration tags use **HH:MM:SS**. Numbers are plain text; the **⋮** control opens the item's metadata. The content type appears beside **Package contents**.
 
 Run `.\.venv\Scripts\python manage.py test` to check the main workflows. Compiled styles are included. After changing CSS or Tailwind classes, run `npm ci` and `npm run build`.
+
+For just the group and duration changes, run `python manage.py test planner.test_library_groups` and `node --test --test-name-pattern="video progress" tests/library_completion.test.cjs`. The focused browser check is `python tests/browser_library_groups.py` (requires Playwright and Microsoft Edge).
 
 Run `npm run test:js` for browser-script regression tests, including the completion-date item ID. For the optional full Firefox workflow, install Playwright in the development environment (`python -m pip install playwright` and `python -m playwright install firefox`) and run `python tests/browser_workflows.py` with the usual Django database settings. It uses a separate test database and checks date saving, timers, tasks, package editing, and course totals.
 

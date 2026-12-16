@@ -555,3 +555,36 @@ msgstr "مشاهدهٔ بسته"
 
 msgid "Add a package to see its progress here."
 msgstr "برای مشاهدهٔ پیشرفت، بسته‌ای به کتابخانه اضافه کنید."
+
+msgid "Add group"
+msgstr "افزودن گروه"
+
+msgid "Edit group"
+msgstr "ویرایش گروه"
+
+msgid "Group name"
+msgstr "نام گروه"
+
+msgid "Handwritten notes"
+msgstr "یادداشت‌های دست‌نویس"
+
+msgid "Items"
+msgstr "موارد"
+
+msgid "Item %(number)s"
+msgstr "مورد %(number)s"
+
+msgid "Remove group"
+msgstr "حذف گروه"
+
+msgid "Remove this group? Its items will be kept."
+msgstr "این گروه حذف شود؟ موارد آن حفظ می‌شوند."
+
+msgid "Completed today"
+msgstr "تکمیل‌شده امروز"
+
+msgid "Last 7 days"
+msgstr "۷ روز گذشته"
+
+msgid "Last 30 days"
+msgstr "۳۰ روز گذشته"

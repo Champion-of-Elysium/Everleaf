@@ -1,0 +1,39 @@
+{% load i18n planner_locale %}
+    <div class="material-list{% if package %} package-material-list{% endif %}">
+    {% for item in listing %}
+      <article class="material{% if package %} package-material{% endif %}">
+        <form class="material-check" method="post" action="{{ listing_url }}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="completion">
+          <input type="hidden" name="item" value="{{ item.pk }}">
+          <input type="checkbox" name="done" value="1" id="done-{{ item.pk }}" aria-labelledby="title-{{ item.pk }}" {% if item.done %}checked{% endif %}>
+          <noscript><button class="text-btn">{% translate 'Save changes' %}</button></noscript>
+        </form>
+        {% if package %}
+          <span class="material-number" id="title-{{ item.pk }}">{{ item.display_number|digits }}</span>
+          {% if item.duration_seconds %}<span class="pill duration-tag" dir="ltr">{{ item.duration_seconds|duration_clock }}</span>{% endif %}
+        {% else %}
+        <div class="material-info">
+          {% if item.total %}
+            <a class="material-title" id="title-{{ item.pk }}" dir="auto" href="{% url 'package' item.pk %}" title="{{ item.title }}">{{ item.title|local_text }}</a>
+          {% else %}
+            <span class="material-title" id="title-{{ item.pk }}" dir="auto">
+              {% if item.title %}{{ item.title|local_text }}{% else %}{{ item.get_kind_display }} {{ item.position|digits }}{% endif %}
+            </span>
+          {% endif %}
+          <div class="meta">
+            {% if not package %}<span>{{ item.get_kind_display }}</span>{% endif %}
+            {% if item.total %}<span class="pill">{% translate 'Package' %} · {{ item.total|digits }}</span>{% endif %}
+            {% if item.section %}<span class="pill">{{ item.section|local_text }}</span>
+            {% elif item.subject %}<span class="pill">{{ item.subject.name|local_text }}</span>{% endif %}
+            {% if item.duration_seconds or item.child_seconds %}<span class="pill duration-tag" dir="ltr">{% firstof item.duration_seconds|duration_clock item.child_seconds|duration_clock %}</span>{% endif %}
+            {% if item.pages or item.child_pages %}<span>{% firstof item.pages|digits item.child_pages|digits %} {% translate 'pages' %}</span>{% endif %}
+          </div>
+        </div>
+        {% endif %}
+        <a class="material-options" href="{{ listing_url }}&amp;edit={{ item.pk }}" aria-label="{% if item.total %}{% translate 'Edit package' %}{% else %}{% translate 'Edit metadata' %}{% endif %}" aria-describedby="title-{{ item.pk }}" title="{% if item.total %}{% translate 'Edit package' %}{% else %}{% translate 'Edit metadata' %}{% endif %}"><span aria-hidden="true">⋮</span></a>
+      </article>
+    {% empty %}{% if not named_groups %}
+      <p class="empty">{% translate 'No items here yet.' %}</p>
+    {% endif %}{% endfor %}
+    </div>

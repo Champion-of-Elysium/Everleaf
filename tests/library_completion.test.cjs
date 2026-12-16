@@ -6,7 +6,7 @@ const {runInNewContext} = require("node:vm");
 
 const script = readFileSync(resolve(__dirname, "../planner/static/app.js"), "utf8");
 
-function completionForm(fetch) {
+function completionForm(fetch, totals = []) {
     let change;
     const checkbox = {
         checked: false, disabled: false,
@@ -22,7 +22,11 @@ function completionForm(fetch) {
     runInNewContext(script, {
         document: {
             querySelector(selector) { return selector === "#completion-error" ? error : null; },
-            querySelectorAll(selector) { return selector === ".material-check" ? [form] : []; },
+            querySelectorAll(selector) {
+                if (selector === ".material-check") return [form];
+                if (selector === "[data-video-name]") return totals;
+                return [];
+            },
         },
         FormData: class {
             constructor(source) { this.done = source.elements.done.checked; }
@@ -51,6 +55,33 @@ test("checking and unchecking post to the form URL despite its action input", as
         assert.equal(ui.checkbox.disabled, false);
         assert.equal(ui.error.hidden, true);
     }
+});
+
+test("video progress updates after checking and unchecking, and stays unchanged after failure", async () => {
+    const total = {textContent: "00:03:00"};
+    const completed = {textContent: "00:00:00"};
+    const row = {
+        dataset: {videoName: "Trees"},
+        querySelector(selector) { return selector === "[data-video-total]" ? total : completed; },
+    };
+    let fail = false;
+    const ui = completionForm(async (url, options) => ({
+        ok: !fail,
+        json: async () => ({done: options.body.done, video_totals: [{
+            name: "Trees", total: "00:03:00", completed: options.body.done ? "00:01:00" : "00:00:00",
+        }]}),
+    }), [row]);
+    for (const checked of [true, false]) {
+        ui.checkbox.checked = checked;
+        await ui.change();
+        assert.equal(completed.textContent, checked ? "00:01:00" : "00:00:00");
+        assert.equal(total.textContent, "00:03:00");
+    }
+    fail = true;
+    ui.checkbox.checked = true;
+    await ui.change();
+    assert.equal(ui.checkbox.checked, false);
+    assert.equal(completed.textContent, "00:00:00");
 });
 
 test("a failed save restores the checkbox and reports the error", async () => {

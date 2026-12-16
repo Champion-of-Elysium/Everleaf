@@ -2,7 +2,7 @@ from urllib.parse import urlencode
 
 from django.db import transaction
 from django.contrib.auth.models import User
-from django.db.models import Count, F, Min, Sum, Value, Window
+from django.db.models import Count, F, Min, Q, Sum, Value, Window
 from django.db.models.functions import Coalesce, NullIf, RowNumber
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -10,9 +10,10 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import CreateMaterialForm, EditMaterialForm, EditPackageItemForm, ItemForms
-from .models import LibraryItem
+from .forms import CreateMaterialForm, EditMaterialForm, EditPackageItemForm, ItemForms, LibraryGroupForm
+from .models import LibraryGroup, LibraryItem
 from .courses import library_course
+from .templatetags.planner_locale import duration_clock
 from .views import duration, workspace
 
 def section_items(package):
@@ -57,6 +58,7 @@ def append_items(package, rows):
 def update_package_item(package, form):
     name = form.cleaned_data["name"]
     quantity = form.cleaned_data["quantity"]
+    package.item_groups.filter(section=form.initial["name"]).update(section=name)
     course = form.course
     if course and course.name != name:
         old_name = course.name
@@ -64,6 +66,7 @@ def update_package_item(package, form):
         course.save(update_fields=["name"])
         # Keep course-labelled sections in other packages in sync as well.
         package.owner.libraryitem_set.filter(subject=course, section=old_name).update(section=name)
+        LibraryGroup.objects.filter(owner=package.owner, items__subject=course, section=old_name).update(section=name)
     if form.cleaned_data["add_to_courses"]:
         course = course or library_course(package.owner, name)
     else:
@@ -92,6 +95,17 @@ def update_package_item(package, form):
     package.save(update_fields=["total"])
 
 
+def video_progress(content):
+    totals = content.filter(kind=LibraryItem.Kind.VIDEO, duration_seconds__isnull=False).values(
+        item_name=Coalesce(NullIf("section", Value("")), "subject__name", NullIf("title", Value("")), Value(""))
+    ).annotate(
+        seconds=Sum("duration_seconds"),
+        completed_seconds=Sum("duration_seconds", filter=Q(done=True), default=0),
+    ).order_by("item_name")
+    return [{"name": row["item_name"], "total": duration_clock(row["seconds"]),
+             "completed": duration_clock(row["completed_seconds"])} for row in totals]
+
+
 @workspace
 @transaction.atomic
 def index(request, pk=None):
@@ -100,6 +114,7 @@ def index(request, pk=None):
     targets = owned.select_for_update() if posting else owned.all()
     package = get_object_or_404(targets, pk=pk, total__isnull=False) if pk else None
     editing = request.GET.get("edit", "")
+    editing_notes_group = request.GET.get("group", "")
     editing_group = package is not None and request.GET.get("edit_item") == "1"
     selected = request.GET.get("section")
     section_counts = []
@@ -113,9 +128,33 @@ def index(request, pk=None):
             display_number=Window(RowNumber(), order_by=F("position").asc())
         ).order_by("position")
     else:
+        selected = None
         items = items.annotate(child_seconds=Sum("items__duration_seconds"), child_pages=Sum("items__pages")).order_by("-id")
 
     listing_url = request.path + "?" + (urlencode({"section": selected}) if selected is not None else "")
+    content = package.items.all() if package else owned.filter(total=None)
+    named_groups = request.user.librarygroup_set.filter(package=package, section=selected or "").order_by("id")
+    notes_group_form = None
+    if editing_notes_group:
+        if editing_notes_group == "new" and not package:
+            raise Http404
+        if editing_notes_group != "new" and not editing_notes_group.isdecimal():
+            raise Http404
+        notes_group = (LibraryGroup(owner=request.user, package=package, section=selected or "")
+                       if editing_notes_group == "new" else get_object_or_404(named_groups, pk=editing_notes_group))
+        if posting and request.POST.get("action") == "delete_group" and notes_group.pk:
+            notes_group.delete()
+            return redirect(listing_url)
+        previous_file = notes_group.handout
+        notes_group_form = LibraryGroupForm(
+            request.POST if posting else None, request.FILES if posting else None,
+            instance=notes_group, items=items, auto_id="notes_group_%s",
+        )
+        if posting and notes_group_form.is_valid():
+            saved = notes_group_form.save()
+            if previous_file and previous_file.name != saved.handout.name:
+                transaction.on_commit(lambda: previous_file.storage.delete(previous_file.name), robust=True)
+            return redirect(listing_url)
     group_form = None
     if editing_group:
         if posting:
@@ -143,7 +182,7 @@ def index(request, pk=None):
         item.done = done
         item.save(update_fields=["done", "completed_at"])
         if request.headers.get("Accept") == "application/json":
-            return JsonResponse({"done": item.done})
+            return JsonResponse({"done": item.done, "video_totals": video_progress(content)})
         return redirect(listing_url)
     edit_form = None
     if editing and not editing_group:
@@ -165,7 +204,7 @@ def index(request, pk=None):
                 transaction.on_commit(lambda: previous_file.storage.delete(previous_file.name), robust=True)
             return redirect(listing_url)
 
-    data = request.POST if posting and not editing and not editing_group else None
+    data = request.POST if posting and not editing and not editing_group and not editing_notes_group else None
     form = None if package else CreateMaterialForm(data)
     adding = data is not None
     needs_rows = package is not None or (adding and data.get("format") == "package")
@@ -181,19 +220,22 @@ def index(request, pk=None):
         first_new = append_items(package, rows)[0]
         return redirect(package_url(package, item_section(first_new)))
 
-    content = package.items.all() if package else owned.filter(total=None)
     total_seconds = content.aggregate(seconds=Sum("duration_seconds"))["seconds"] or 0
-    video_totals = content.filter(kind=LibraryItem.Kind.VIDEO, duration_seconds__isnull=False).values(
-        item_name=Coalesce(
-            NullIf("section", Value("")), "subject__name", NullIf("title", Value("")), Value("")
-        )
-    ).annotate(seconds=Sum("duration_seconds")).order_by("item_name")
+    listing = list(items)
+    groups = list(named_groups)
+    grouped = {group.pk: [] for group in groups}
+    ungrouped = []
+    for item in listing:
+        grouped.get(item.group_id, ungrouped).append(item)
+    for group in groups:
+        group.listing = grouped[group.pk]
     return render(request, "library.html", {
-        "page": "library", "package": package, "listing": items, "form": form,
+        "page": "library", "package": package, "listing": ungrouped, "form": form,
+        "named_groups": groups, "notes_group_form": notes_group_form,
         "edit_form": edit_form, "group_form": group_form, "rows": rows, "sections": section_counts,
         "selected": selected, "listing_url": listing_url,
         "total_time": duration(total_seconds),
-        "video_totals": [(row["item_name"], duration(row["seconds"])) for row in video_totals],
+        "video_totals": video_progress(content),
     })
 
 
@@ -222,8 +264,8 @@ def delete(request, pk):
 
 
 @workspace
-def download(request, pk):
-    item = get_object_or_404(request.user.libraryitem_set, pk=pk)
+def download(request, pk, group=False):
+    item = get_object_or_404(request.user.librarygroup_set if group else request.user.libraryitem_set, pk=pk)
     if not item.handout:
         raise Http404
     try:

@@ -5,17 +5,22 @@
     <a class="progress-library-link" href="{% url 'library' %}">{% translate 'View library' %}</a>
   </div>
   <div class="progress-overall">
+    <div class="progress-caption">
+      <h3>{% translate 'All materials' %}</h3>
+      {% if library_progress.overall_seconds %}
+        {% widthratio library_progress.progressed_seconds library_progress.overall_seconds 100 as overall_percent %}
+        <b>{{ overall_percent|digits }}% {% translate 'completed' %}</b>
+      {% else %}<small>{% translate 'No duration yet' %}</small>{% endif %}
+    </div>
     <div class="progress-metrics">
       <div><small>{% translate 'Overall duration' %}</small><strong dir="ltr">{{ library_progress.overall_seconds|duration_clock }}</strong></div>
       <div><small>{% translate 'Progressed duration' %}</small><strong dir="ltr">{{ library_progress.progressed_seconds|duration_clock }}</strong></div>
     </div>
     <progress class="library-progress-bar" value="{{ library_progress.progressed_seconds }}" max="{{ library_progress.overall_seconds|default:1 }}" aria-label="{% translate 'Library progress' %}"></progress>
-    <div class="progress-caption">
-      <small>{% translate 'All materials' %}</small>
-      {% if library_progress.overall_seconds %}
-        {% widthratio library_progress.progressed_seconds library_progress.overall_seconds 100 as overall_percent %}
-        <b>{{ overall_percent|digits }}% {% translate 'completed' %}</b>
-      {% else %}<small>{% translate 'No duration yet' %}</small>{% endif %}
+    <div class="progress-periods">
+      <div><small>{% translate 'Completed today' %}</small><strong dir="ltr">{{ library_progress.today_seconds|duration_clock }}</strong></div>
+      <div><small>{% translate 'Last 7 days' %}</small><strong dir="ltr">{{ library_progress.week_seconds|duration_clock }}</strong></div>
+      <div><small>{% translate 'Last 30 days' %}</small><strong dir="ltr">{{ library_progress.month_seconds|duration_clock }}</strong></div>
     </div>
   </div>
   <div class="progress-packages">

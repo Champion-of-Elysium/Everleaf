@@ -15,6 +15,7 @@ urlpatterns = [
     path("library/package/<int:pk>/", library.index, name="package"),
     path("library/<int:pk>/delete/", library.delete, name="delete_item"),
     path("library/<int:pk>/handout/", library.download, name="handout"),
+    path("library/groups/<int:pk>/handout/", library.download, {"group": True}, name="group_handout"),
     path("tasks/save/", views.save_task, name="save_task"),
     path("tasks/<int:pk>/<str:action>/", views.task_action, name="task_action"),
     path("timer/start/", views.start_timer, name="start_timer"),

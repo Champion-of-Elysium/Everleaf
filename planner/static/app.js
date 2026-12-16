@@ -101,6 +101,14 @@ document.querySelectorAll(".material-check").forEach(form => {
             if (!response.ok) throw new Error("Completion was not saved");
             const saved = await response.json();
             checkbox.checked = saved.done;
+            for (const total of saved.video_totals || []) {
+                document.querySelectorAll("[data-video-name]").forEach(row => {
+                    if (row.dataset.videoName === total.name) {
+                        row.querySelector("[data-video-total]").textContent = total.total;
+                        row.querySelector("[data-video-completed]").textContent = total.completed;
+                    }
+                });
+            }
         } catch {
             checkbox.checked = !checkbox.checked;
             error.hidden = false;
@@ -110,19 +118,6 @@ document.querySelectorAll(".material-check").forEach(form => {
     });
 });
 if (materialDialog) {
-    const form = document.querySelector("#edit-material");
-    function syncMetadata() {
-        const kind = form.elements.kind?.value || form.dataset.kind;
-        for (const name of ["duration_seconds", "pages"]) {
-            const group = form.querySelector(`[data-field="${name}"]`);
-            if (!group) continue;
-            const types = name === "duration_seconds" ? ["video", "audio", "other"] : ["book", "document", "other"];
-            group.hidden = !types.includes(kind);
-            group.querySelectorAll("input").forEach(field => { field.disabled = group.hidden; });
-        }
-    }
-    form.addEventListener("change", syncMetadata);
-    syncMetadata();
     materialDialog.addEventListener("cancel", () => window.location.replace(materialDialog.dataset.back));
     materialDialog.showModal();
 }

@@ -5,8 +5,7 @@ from django import forms
 from django.contrib.auth.models import User
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
-from .models import LibraryItem, StudyProfile, Subject, Task
-from .courses import library_course
+from .models import LibraryGroup, LibraryItem, StudyProfile, Subject, Task
 
 
 class ProfileForm(forms.ModelForm):
@@ -104,9 +103,8 @@ class CreateMaterialForm(forms.ModelForm):
 
     class Meta:
         model = LibraryItem
-        fields = ["kind", "format", "title", "note"]
-        labels = {"kind": _("Content type"), "note": _("Notes")}
-        widgets = {"note": forms.Textarea(attrs={"rows": 3})}
+        fields = ["kind", "format", "title"]
+        labels = {"kind": _("Content type")}
 
 
 class PackageRow(forms.Form):
@@ -205,42 +203,45 @@ class DurationField(forms.MultiValueField):
 
 
 class EditMaterialForm(forms.ModelForm):
-    add_to_courses = forms.BooleanField(label=_("Add to courses"), required=False)
-    section = forms.CharField(
-        label=_("Course or section"), max_length=100, required=False,
-        help_text=_("Choose a course or enter a section name."),
-        widget=forms.TextInput(attrs={"list": "course-names", "dir": "auto"}),
-    )
     duration_seconds = DurationField(label=_("Duration"), help_text=_("Hours : minutes : seconds"))
-    pages = forms.IntegerField(label=_("Pages"), min_value=1, required=False)
 
     class Meta:
         model = LibraryItem
-        fields = ["kind", "title", "section", "add_to_courses", "duration_seconds", "pages", "note", "handout"]
-        labels = {
-            "kind": _("Content type"), "title": _("Title"),
-            "note": _("Notes"), "handout": _("Handout"),
-        }
-        widgets = {
-            "note": forms.Textarea(attrs={"rows": 3}),
-            "handout": forms.FileInput(),
-        }
+        fields = ["title", "note", "duration_seconds"]
+        labels = {"title": _("Title"), "note": _("Notes")}
+        widgets = {"note": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
-        self.user = user
-        item = self.instance
-        if item.total is not None:
-            self.fields = {name: self.fields[name] for name in ("title", "note")}
-            return
-        self.initial["section"] = item.section or (item.subject.name if item.subject_id else "")
-        self.initial["add_to_courses"] = bool(item.subject_id)
-        self.fields["title"].required = not item.package_id
+        names = ("title", "note") if self.instance.total is not None else ("duration_seconds",)
+        self.fields = {name: self.fields[name] for name in names}
+
+
+class GroupItemsField(forms.ModelMultipleChoiceField):
+    def label_from_instance(self, item):
         if item.package_id:
-            for name in ("kind", "title", "section", "add_to_courses"):
-                del self.fields[name]
-        if item.handout:
-            self.fields["remove_file"] = forms.BooleanField(label=_("Remove handout"), required=False)
+            return _("Item %(number)s") % {"number": item.display_number}
+        return item.title or _("Item %(number)s") % {"number": item.pk}
+
+
+class LibraryGroupForm(forms.ModelForm):
+    members = GroupItemsField(queryset=LibraryItem.objects.none(), label=_("Items"),
+                              required=False, widget=forms.CheckboxSelectMultiple)
+    remove_file = forms.BooleanField(label=_("Remove handout"), required=False)
+
+    class Meta:
+        model = LibraryGroup
+        fields = ["name", "note", "handout", "remove_file", "members"]
+        labels = {"name": _("Group name"), "note": _("Notes"), "handout": _("Handwritten notes")}
+        widgets = {"note": forms.Textarea(attrs={"rows": 3}), "handout": forms.FileInput()}
+
+    def __init__(self, *args, items, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["members"].queryset = items.filter(total=None)
+        if self.instance.pk:
+            self.initial["members"] = self.instance.items.values_list("pk", flat=True)
+        if not self.instance.handout:
+            del self.fields["remove_file"]
 
     def clean_handout(self):
         file = self.cleaned_data["handout"]
@@ -250,32 +251,14 @@ class EditMaterialForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
-        if self.instance.total is not None:
-            return data
-        if data.get("add_to_courses"):
-            item = self.instance
-            self.course_name = (
-                (item.subject.name if item.subject_id else item.section or item.title)
-                if item.package_id else data.get("section") or data.get("title", "")
-            )
-            if not self.course_name or len(self.course_name) > 90:
-                self.add_error("add_to_courses", _("Enter a course or item name of 1 to 90 characters to add it to courses."))
-        kind = data.get("kind", self.instance.kind)
-        if kind in (LibraryItem.Kind.VIDEO, LibraryItem.Kind.AUDIO):
-            data["pages"] = None
-        elif kind in (LibraryItem.Kind.BOOK, LibraryItem.Kind.DOCUMENT):
-            data["duration_seconds"] = None
         if data.get("remove_file") and "handout" not in self.files:
             data["handout"] = False
         return data
 
-    def save(self, commit=True):
-        if self.instance.total is None and not self.instance.package_id:
-            self.instance.subject = (
-                library_course(self.user, self.course_name)
-                if self.cleaned_data.get("add_to_courses") else None
-            )
-            if not self.instance.package_id and self.instance.subject_id and self.cleaned_data.get("section"):
-                self.instance.section = self.instance.subject.name
-        return super().save(commit=commit)
+    def save(self):
+        group = super().save()
+        members = self.cleaned_data["members"]
+        group.items.exclude(pk__in=members.values("pk")).update(group=None)
+        members.update(group=group)
+        return group
 
