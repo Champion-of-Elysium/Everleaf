@@ -588,3 +588,15 @@ msgstr "۷ روز گذشته"
 
 msgid "Last 30 days"
 msgstr "۳۰ روز گذشته"
+
+msgid "Group items to share notes. Their order stays the same."
+msgstr "برای اشتراک یادداشت‌ها، موارد را گروه‌بندی کنید. ترتیب آن‌ها حفظ می‌شود."
+
+msgid "Choose items for shared notes. Items keep their original order."
+msgstr "موارد را برای یادداشت‌های مشترک انتخاب کنید. ترتیب اصلی موارد حفظ می‌شود."
+
+msgid "Continued"
+msgstr "ادامه"
+
+msgid "No items selected. Edit this group to add items."
+msgstr "موردی انتخاب نشده است. برای افزودن موارد، این گروه را ویرایش کنید."

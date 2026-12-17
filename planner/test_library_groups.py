@@ -1,5 +1,6 @@
 from datetime import datetime, time, timedelta
 from importlib import import_module
+import re
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -24,6 +25,58 @@ class LibraryGroupTests(TestCase):
         self.second = self.package.items.create(owner=self.user, section="Trees", position=2, duration_seconds=120)
         self.third = self.package.items.create(owner=self.user, section="Leaves", position=3, duration_seconds=90)
         self.url = f"/library/package/{self.package.pk}/?section=Trees"
+
+    def assert_item_order(self, response, items):
+        rendered_ids = re.findall(r'id="done-(\d+)"', response.content.decode())
+        self.assertEqual(rendered_ids, [str(item.pk) for item in items])
+
+    def test_grouping_editing_and_removal_preserve_item_order(self):
+        third = self.package.items.create(owner=self.user, section="Trees", position=4)
+        fourth = self.package.items.create(owner=self.user, section="Trees", position=5)
+        ordered = [self.first, self.second, third, fourth]
+        positions = [item.position for item in ordered]
+        response = self.client.post(self.url + "&group=new", {
+            "name": "Middle", "members": [self.second.pk, third.pk],
+        }, follow=True)
+        self.assert_item_order(response, ordered)
+        group = LibraryGroup.objects.get()
+        self.assertEqual([block["group"] for block in response.context["listing_blocks"]], [None, group, None])
+        response = self.client.post(self.url + f"&group={group.pk}", {
+            "name": "Separated", "note": "Shared only once", "members": [self.first.pk, third.pk],
+        }, follow=True)
+        self.assert_item_order(response, ordered)
+        self.assertContains(response, "Continued", count=1)
+        self.assertContains(response, "Shared only once", count=1)
+        for item, position in zip(ordered, positions):
+            item.refresh_from_db()
+            self.assertEqual(item.position, position)
+        response = self.client.post(self.url + f"&group={group.pk}", {"action": "delete_group"}, follow=True)
+        self.assert_item_order(response, ordered)
+        self.assertNotContains(response, 'class="library-group"')
+
+    def test_groups_follow_item_order_instead_of_creation_order(self):
+        last = LibraryGroup.objects.create(owner=self.user, package=self.package, section="Trees", name="Last")
+        first = LibraryGroup.objects.create(owner=self.user, package=self.package, section="Trees", name="First")
+        self.package.items.filter(pk=self.first.pk).update(group=first)
+        self.package.items.filter(pk=self.second.pk).update(group=last)
+        response = self.client.get(self.url)
+        self.assert_item_order(response, [self.first, self.second])
+        self.assertEqual([block["group"] for block in response.context["listing_blocks"]], [first, last])
+
+    def test_empty_groups_remain_editable_after_items(self):
+        group = LibraryGroup.objects.create(owner=self.user, package=self.package, section="Trees", name="Empty")
+        response = self.client.get(self.url)
+        self.assert_item_order(response, [self.first, self.second])
+        self.assertEqual(response.context["listing_blocks"][-1]["group"], group)
+        self.assertContains(response, "No items selected. Edit this group to add items.")
+        self.assertContains(response, f"&amp;group={group.pk}")
+
+    def test_legacy_library_groups_preserve_newest_first_order(self):
+        old = self.user.libraryitem_set.create(title="Older")
+        new = self.user.libraryitem_set.create(title="Newer")
+        group = LibraryGroup.objects.create(owner=self.user, name="Legacy")
+        self.user.libraryitem_set.filter(pk=new.pk).update(group=group)
+        self.assert_item_order(self.client.get("/library/"), [new, old, self.package])
 
     def test_create_edit_move_and_remove_group_keeps_items(self):
         response = self.client.post(self.url + "&group=new", {

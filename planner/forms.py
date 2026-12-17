@@ -238,6 +238,7 @@ class LibraryGroupForm(forms.ModelForm):
     def __init__(self, *args, items, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["members"].queryset = items.filter(total=None)
+        self.order_fields(["name", "members", "note", "handout", "remove_file"])
         if self.instance.pk:
             self.initial["members"] = self.instance.items.values_list("pk", flat=True)
         if not self.instance.handout:

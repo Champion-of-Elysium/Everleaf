@@ -24,9 +24,11 @@ class LibraryGroupsBrowserTests(StaticLiveServerTestCase):
     def test_group_duration_and_completion(self):
         user = User.objects.create_user(username="browser-groups")
         StudyProfile.objects.create(user=user, purpose="Learn", goal="Finish")
-        package = user.libraryitem_set.create(title="Lectures", total=2)
+        package = user.libraryitem_set.create(title="Lectures", total=4)
         first = package.items.create(owner=user, section="Trees", position=1, duration_seconds=60)
         second = package.items.create(owner=user, section="Trees", position=2, duration_seconds=120)
+        third = package.items.create(owner=user, section="Trees", position=3, duration_seconds=90)
+        fourth = package.items.create(owner=user, section="Trees", position=4, duration_seconds=60)
         self.client.force_login(user)
         with patch.dict(os.environ, {"DJANGO_ALLOW_ASYNC_UNSAFE": "true"}), sync_playwright() as playwright:
             browser = playwright.chromium.launch(channel="msedge", headless=True)
@@ -45,6 +47,8 @@ class LibraryGroupsBrowserTests(StaticLiveServerTestCase):
             page.locator("#material-dialog").get_by_role("button", name="Save changes").click()
             expect(page.locator(".library-group h3")).to_have_text("Basics")
             expect(page.locator(".library-group .material")).to_have_count(2)
+            self.assertEqual(page.locator('.material-check input[type="checkbox"]').evaluate_all("items => items.map(item => item.id)"),
+                             [f"done-{item.pk}" for item in (first, second, third, fourth)])
             checkbox = page.locator(f"#done-{first.pk}")
             tag = page.locator(f".material:has(#done-{first.pk}) .duration-tag")
             for checked in (True, False):
@@ -60,6 +64,26 @@ class LibraryGroupsBrowserTests(StaticLiveServerTestCase):
             expect(page.locator(".library-group h3")).to_have_text("Basics")
             page.reload()
             expect(page.locator(".library-group .material")).to_have_count(2)
+            page.get_by_role("link", name="Edit group", exact=True).click()
+            page.get_by_label("Item 2", exact=True).uncheck()
+            page.get_by_label("Item 3", exact=True).check()
+            page.locator("#material-dialog").get_by_role("button", name="Save changes").click()
+            expect(page.locator(".library-group h3")).to_have_text(["Basics", "Basics"])
+            expect(page.get_by_text("Continued", exact=True)).to_be_visible()
+            self.assertEqual(page.locator('.material-check input[type="checkbox"]').evaluate_all("items => items.map(item => item.id)"),
+                             [f"done-{item.pk}" for item in (first, second, third, fourth)])
+            for width in (1280, 390):
+                page.set_viewport_size({"width": width, "height": 900})
+                self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
+                if os.environ.get("GROUP_SCREENSHOT_DIR"):
+                    page.screenshot(path=str(Path(os.environ["GROUP_SCREENSHOT_DIR"]) / f"groups-{width}.png"), full_page=True)
+                page.get_by_role("link", name="Edit group", exact=True).last.click()
+                expect(page.get_by_label("Item 1", exact=True)).to_be_checked()
+                expect(page.get_by_label("Item 3", exact=True)).to_be_checked()
+                self.assertTrue(page.locator("#material-dialog").evaluate("e => e.scrollWidth <= e.clientWidth"))
+                if os.environ.get("GROUP_SCREENSHOT_DIR"):
+                    page.screenshot(path=str(Path(os.environ["GROUP_SCREENSHOT_DIR"]) / f"group-editor-{width}.png"))
+                page.get_by_role("link", name="Cancel", exact=True).click()
             page.goto(self.live_server_url)
             expect(page.get_by_text("Completed today", exact=True)).to_be_visible()
             expect(page.get_by_text("Last 7 days", exact=True)).to_be_visible()

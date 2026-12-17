@@ -37,18 +37,20 @@
         {% endfor %}
       </div>
     {% endif %}
-    {% if package %}<a class="secondary-action" href="{{ listing_url }}&amp;group=new">{% translate 'Add group' %}</a>{% endif %}
-    {% include 'material_list.html' %}
-    {% for group in named_groups %}
-      <section class="library-group">
-        <div class="section-head">
-          <h3 dir="auto">{{ group.name }}</h3>
-          <a class="secondary-action" href="{{ listing_url }}&amp;group={{ group.pk }}">{% translate 'Edit group' %}</a>
-        </div>
-        {% if group.note %}<details class="item-note"><summary>{% translate 'Notes' %}</summary><p dir="auto">{{ group.note }}</p></details>{% endif %}
-        {% if group.handout %}<a class="file-link" href="{% url 'group_handout' group.pk %}">{% translate 'Handwritten notes' %} · {{ group.filename }}</a>{% endif %}
-        {% include 'material_list.html' with listing=group.listing %}
-      </section>
+    {% if package %}
+      <div class="group-toolbar">
+        <small>{% translate 'Group items to share notes. Their order stays the same.' %}</small>
+        <a class="secondary-action" href="{{ listing_url }}&amp;group=new">{% include 'icon.html' with name='plus' %}{% translate 'Add group' %}</a>
+      </div>
+    {% endif %}
+    {% for block in listing_blocks %}
+      {% if block.group %}
+        {% include 'library_group.html' with group=block.group %}
+      {% else %}
+        {% include 'material_list.html' with listing=block.listing %}
+      {% endif %}
+    {% empty %}
+      <p class="empty">{% translate 'No items here yet.' %}</p>
     {% endfor %}
     <p class="note" id="completion-error" role="alert" hidden>{% translate 'Could not save completion. Please try again.' %}</p>
   </section>

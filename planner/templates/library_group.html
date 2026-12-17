@@ -1,0 +1,25 @@
+{% load i18n planner_locale %}
+<section class="library-group" aria-labelledby="group-heading-{{ group.pk }}-{{ forloop.counter }}">
+  <div class="section-head group-heading">
+    <div class="group-title">
+      {% include 'icon.html' with name='layers' %}
+      <h3 id="group-heading-{{ group.pk }}-{{ forloop.counter }}" dir="auto">{{ group.name }}</h3>
+      <span class="pill">{{ group.listing|length|digits }} {% translate 'items' %}</span>
+      {% if block.continued %}<small>{% translate 'Continued' %}</small>{% endif %}
+    </div>
+    <a class="secondary-action" href="{{ listing_url }}&amp;group={{ group.pk }}" aria-describedby="group-heading-{{ group.pk }}-{{ forloop.counter }}">{% include 'icon.html' with name='edit' %}{% translate 'Edit group' %}</a>
+  </div>
+  {% if not block.continued %}
+    {% if group.note or group.handout %}
+      <div class="group-notes">
+        {% if group.note %}<details class="item-note"><summary>{% translate 'Notes' %}</summary><p dir="auto">{{ group.note }}</p></details>{% endif %}
+        {% if group.handout %}<a class="file-link" href="{% url 'group_handout' group.pk %}">{% translate 'Handwritten notes' %} · {{ group.filename }}</a>{% endif %}
+      </div>
+    {% endif %}
+  {% endif %}
+  {% if block.listing %}
+    {% include 'material_list.html' with listing=block.listing %}
+  {% else %}
+    <p class="group-empty">{% translate 'No items selected. Edit this group to add items.' %}</p>
+  {% endif %}
+</section>

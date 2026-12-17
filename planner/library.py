@@ -223,14 +223,27 @@ def index(request, pk=None):
     total_seconds = content.aggregate(seconds=Sum("duration_seconds"))["seconds"] or 0
     listing = list(items)
     groups = list(named_groups)
-    grouped = {group.pk: [] for group in groups}
-    ungrouped = []
-    for item in listing:
-        grouped.get(item.group_id, ungrouped).append(item)
+    groups_by_id = {group.pk: group for group in groups}
     for group in groups:
-        group.listing = grouped[group.pk]
+        group.listing = []
+    listing_blocks = []
+    seen_groups = set()
+    for item in listing:
+        group = groups_by_id.get(item.group_id)
+        # Wrap adjacent members only: grouping must never reorder the items.
+        if not listing_blocks or listing_blocks[-1]["group"] != group:
+            listing_blocks.append({"group": group, "listing": [],
+                                   "continued": bool(group and group.pk in seen_groups)})
+        listing_blocks[-1]["listing"].append(item)
+        if group:
+            group.listing.append(item)
+            seen_groups.add(group.pk)
+    for group in groups:
+        if not group.listing:
+            listing_blocks.append({"group": group, "listing": [], "continued": False})
     return render(request, "library.html", {
-        "page": "library", "package": package, "listing": ungrouped, "form": form,
+        "page": "library", "package": package, "listing": listing, "form": form,
+        "listing_blocks": listing_blocks,
         "named_groups": groups, "notes_group_form": notes_group_form,
         "edit_form": edit_form, "group_form": group_form, "rows": rows, "sections": section_counts,
         "selected": selected, "listing_url": listing_url,
