@@ -600,3 +600,24 @@ msgstr "ادامه"
 
 msgid "No items selected. Edit this group to add items."
 msgstr "موردی انتخاب نشده است. برای افزودن موارد، این گروه را ویرایش کنید."
+
+msgid "Playback speed"
+msgstr "سرعت پخش"
+
+msgid "Study time is the video duration divided by playback speed."
+msgstr "زمان مطالعه برابر است با مدت ویدیو تقسیم بر سرعت پخش."
+
+msgid "Count your study time"
+msgstr "ثبت زمان مطالعه"
+
+msgid "What speed did you watch this video at?"
+msgstr "این ویدیو را با چه سرعتی تماشا کردید؟"
+
+msgid "At 2×, a 60-minute video counts as 30 minutes of study."
+msgstr "با سرعت ۲ برابر، یک ویدیوی ۶۰ دقیقه‌ای معادل ۳۰ دقیقه مطالعه است."
+
+msgid "Study time added today"
+msgstr "زمان مطالعهٔ افزوده‌شده به امروز"
+
+msgid "Add a duration to this item to count its study time."
+msgstr "برای محاسبهٔ زمان مطالعه، مدت این مورد را وارد کنید."

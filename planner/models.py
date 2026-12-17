@@ -1,7 +1,9 @@
 from pathlib import Path
+from decimal import Decimal, ROUND_HALF_UP
 from uuid import uuid4
 
 from django.conf import settings
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models, transaction
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
@@ -85,6 +87,10 @@ class LibraryItem(models.Model):
     done = models.BooleanField(default=False)
     completed_at = models.DateTimeField(null=True, blank=True)
     duration_seconds = models.PositiveBigIntegerField(null=True, blank=True)
+    playback_speed = models.DecimalField(
+        max_digits=3, decimal_places=2, default=Decimal("1.00"),
+        validators=[MinValueValidator(Decimal("0.25")), MaxValueValidator(Decimal("4.00"))],
+    )
     pages = models.PositiveIntegerField(null=True, blank=True)
     note = models.TextField(max_length=2000, blank=True)
     handout = models.FileField(upload_to=handout_path, max_length=300, blank=True)
@@ -92,7 +98,15 @@ class LibraryItem(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["package", "position"], name="unique_package_position"),
+            models.CheckConstraint(condition=models.Q(playback_speed__gte=Decimal("0.25"), playback_speed__lte=Decimal("4.00")), name="valid_playback_speed"),
         ]
+
+    @property
+    def study_seconds(self):
+        if not self.done or self.total is not None or not self.completed_at or not self.duration_seconds:
+            return 0
+        speed = Decimal(self.playback_speed) if self.kind == self.Kind.VIDEO else Decimal(1)
+        return int((Decimal(self.duration_seconds) / speed).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
     @property
     def filename(self):

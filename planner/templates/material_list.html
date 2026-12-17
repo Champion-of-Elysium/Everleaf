@@ -1,13 +1,16 @@
-{% load i18n planner_locale %}
+{% load i18n l10n planner_locale %}
     <div class="material-list{% if package %} package-material-list{% endif %}">
     {% for item in listing %}
       <article class="material{% if package %} package-material{% endif %}">
-        <form class="material-check" method="post" action="{{ listing_url }}">
+        <form class="material-check" method="post" action="{{ listing_url }}"{% if item.total == None and item.kind == 'video' %} data-playback-speed="{{ item.playback_speed|unlocalize }}" data-duration="{{ item.duration_seconds|default:0|unlocalize }}"{% endif %}>
           {% csrf_token %}
           <input type="hidden" name="action" value="completion">
           <input type="hidden" name="item" value="{{ item.pk }}">
           <input type="checkbox" name="done" value="1" id="done-{{ item.pk }}" aria-labelledby="title-{{ item.pk }}" {% if item.done %}checked{% endif %}>
-          <noscript><button class="text-btn">{% translate 'Save changes' %}</button></noscript>
+          <noscript>
+            {% if item.total == None and item.kind == 'video' %}<label>{% translate 'Playback speed' %}<input type="number" name="playback_speed" min="0.25" max="4" step="0.01" value="{{ item.playback_speed|unlocalize }}" required></label>{% endif %}
+            <button class="text-btn">{% translate 'Save changes' %}</button>
+          </noscript>
         </form>
         {% if package %}
           <span class="material-number" id="title-{{ item.pk }}">{{ item.display_number|digits }}</span>

@@ -87,6 +87,33 @@ if (creation) {
 }
 
 const materialDialog = document.querySelector("#material-dialog");
+const playbackDialog = document.querySelector("#playback-speed-dialog");
+function askPlaybackSpeed(materialForm) {
+    if (!playbackDialog) return Promise.resolve(null);
+    const form = playbackDialog.querySelector("form");
+    const speed = form.elements.namedItem("playback_speed");
+    const seconds = Number(materialForm.dataset.duration);
+    speed.value = materialForm.dataset.playbackSpeed || "1";
+    const preview = () => {
+        const total = speed.validity.valid ? Math.round(seconds / Number(speed.value)) : null;
+        playbackDialog.querySelector("output").textContent = total === null ? "—" :
+            [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60]
+                .map(value => String(value).padStart(2, "0")).join(":");
+    };
+    speed.oninput = preview;
+    preview();
+    playbackDialog.querySelector("#playback-missing-duration").hidden = seconds > 0;
+    playbackDialog.querySelectorAll("[data-cancel-speed]").forEach(button => {
+        button.onclick = () => playbackDialog.close();
+    });
+    playbackDialog.returnValue = "";
+    return new Promise(resolve => {
+        playbackDialog.addEventListener("close", () => {
+            resolve(playbackDialog.returnValue === "save" ? speed.value : null);
+        }, {once: true});
+        playbackDialog.showModal();
+    });
+}
 document.querySelectorAll(".material-check").forEach(form => {
     const checkbox = form.elements.done;
     checkbox.addEventListener("change", async () => {
@@ -95,12 +122,22 @@ document.querySelectorAll(".material-check").forEach(form => {
         checkbox.disabled = true;
         error.hidden = true;
         try {
+            let speed;
+            if (checkbox.checked && form.dataset?.playbackSpeed !== undefined) {
+                speed = await askPlaybackSpeed(form);
+                if (speed === null) {
+                    checkbox.checked = false;
+                    return;
+                }
+                data.set("playback_speed", speed);
+            }
             const response = await fetch(form.getAttribute("action"), {
                 method: "POST", body: data, headers: {Accept: "application/json"},
             });
             if (!response.ok) throw new Error("Completion was not saved");
             const saved = await response.json();
             checkbox.checked = saved.done;
+            if (speed) form.dataset.playbackSpeed = speed;
             for (const total of saved.video_totals || []) {
                 document.querySelectorAll("[data-video-name]").forEach(row => {
                     if (row.dataset.videoName === total.name) {

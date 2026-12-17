@@ -207,14 +207,24 @@ class EditMaterialForm(forms.ModelForm):
 
     class Meta:
         model = LibraryItem
-        fields = ["title", "note", "duration_seconds"]
-        labels = {"title": _("Title"), "note": _("Notes")}
+        fields = ["title", "note", "duration_seconds", "playback_speed"]
+        labels = {"title": _("Title"), "note": _("Notes"), "playback_speed": _("Playback speed")}
+        help_texts = {"playback_speed": _("Study time is the video duration divided by playback speed.")}
         widgets = {"note": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
         names = ("title", "note") if self.instance.total is not None else ("duration_seconds",)
+        if self.instance.total is None and self.instance.done and self.instance.kind == LibraryItem.Kind.VIDEO:
+            names += ("playback_speed",)
         self.fields = {name: self.fields[name] for name in names}
+
+
+class PlaybackSpeedForm(forms.ModelForm):
+    class Meta:
+        model = LibraryItem
+        fields = ["playback_speed"]
+        labels = {"playback_speed": _("Playback speed")}
 
 
 class GroupItemsField(forms.ModelMultipleChoiceField):

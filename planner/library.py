@@ -10,11 +10,11 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import CreateMaterialForm, EditMaterialForm, EditPackageItemForm, ItemForms, LibraryGroupForm
+from .forms import CreateMaterialForm, EditMaterialForm, EditPackageItemForm, ItemForms, LibraryGroupForm, PlaybackSpeedForm
 from .models import LibraryGroup, LibraryItem
 from .courses import library_course
 from .templatetags.planner_locale import duration_clock
-from .views import duration, workspace
+from .views import duration, workspace, form_error
 
 def section_items(package):
     return package.items.select_related("subject").annotate(
@@ -178,9 +178,16 @@ def index(request, pk=None):
         item = get_object_or_404(targets, pk=item_id, package=package)
         done = request.POST.get("done") == "1"
         if done != item.done:
+            if done and item.total is None and item.kind == LibraryItem.Kind.VIDEO:
+                speed_form = PlaybackSpeedForm(request.POST, instance=item)
+                if not speed_form.is_valid():
+                    if request.headers.get("Accept") == "application/json":
+                        return JsonResponse({"errors": speed_form.errors}, status=400)
+                    return form_error(request, speed_form, "library")
+                item.playback_speed = speed_form.cleaned_data["playback_speed"]
             item.completed_at = timezone.now() if done else None
         item.done = done
-        item.save(update_fields=["done", "completed_at"])
+        item.save(update_fields=["done", "completed_at", "playback_speed"])
         if request.headers.get("Accept") == "application/json":
             return JsonResponse({"done": item.done, "video_totals": video_progress(content)})
         return redirect(listing_url)

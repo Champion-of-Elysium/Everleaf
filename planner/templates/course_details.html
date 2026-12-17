@@ -13,6 +13,7 @@
               <button type="button" class="secondary-action add-completion-date" data-completion-date data-item="{{ item.pk }}" aria-label="{% translate 'Add completion date' %}" title="{% translate 'Add completion date' %}">+</button>
             {% endif %}
           </small>
+          {% if item.completed_at and item.duration_seconds %}<small>{% translate 'Study time' %} · {{ item.study_seconds|duration_clock }}{% if item.kind == 'video' %} · <span dir="ltr">{{ item.playback_speed|floatformat:2 }}×</span>{% endif %}</small>{% endif %}
         </div>
         {% if item.duration_seconds %}<strong class="duration-pair" dir="ltr">{{ item.duration_seconds|duration_clock }}</strong>{% endif %}
       </div>

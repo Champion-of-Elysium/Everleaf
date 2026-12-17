@@ -224,6 +224,10 @@
 #material-dialog input[type=checkbox] { width: auto; accent-color: var(--green); }
 .duration-input { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
 .duration-input input { min-width: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.playback-speed-input { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.playback-speed-input input { max-width: 150px; font-variant-numeric: tabular-nums; }
+.playback-study-preview { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding: 14px; border-radius: 9px; background: #edf4e9; color: #315d42; font-size: 13px; }
+.playback-study-preview output { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) {
     .library-layout { grid-template-columns: 1fr; }
     .library-layout .stack { order: -1; }

@@ -103,6 +103,9 @@ def dashboard(request):
     now = timezone.now()
     studied = sum(((s.end or now) - max(s.start, midnight)).total_seconds()
                   for s in sessions.filter(Q(end__gt=midnight) | Q(end=None), start__lte=now))
+    studied += sum(item.study_seconds for item in request.user.libraryitem_set.filter(
+        total=None, done=True, completed_at__gte=midnight, completed_at__lte=now,
+    ).only("done", "total", "completed_at", "duration_seconds", "kind", "playback_speed").iterator())
     video = request.user.libraryitem_set.filter(kind=LibraryItem.Kind.VIDEO, total=None).aggregate(seconds=Sum("duration_seconds"), count=Count("id"))
     library_progress = request.user.libraryitem_set.filter(total=None).aggregate(
         **duration_totals(),
@@ -152,6 +155,8 @@ def subjects(request):
         focus_sessions[session.subject_id].append((session, duration(seconds)))
     for item in request.user.libraryitem_set.filter(total=None, done=True, subject__isnull=False).select_related("package").order_by("-completed_at", "-id"):
         item.completion_day = timezone.localdate(item.completed_at) if item.completed_at else None
+        if item.completed_at and item.completed_at <= now:
+            totals[item.subject_id] = totals.get(item.subject_id, 0) + item.study_seconds
         completed_items[item.subject_id].append(item)
     for task in Task.objects.filter(subject__owner=request.user).order_by("-day", "-id"):
         course_tasks[task.subject_id].append(task)

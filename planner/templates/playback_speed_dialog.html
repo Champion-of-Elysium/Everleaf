@@ -1,0 +1,23 @@
+{% load i18n %}
+<dialog id="playback-speed-dialog" aria-labelledby="playback-speed-heading" aria-describedby="playback-speed-help">
+  <form method="dialog" id="playback-speed-form">
+    <div class="section-head">
+      <h2 id="playback-speed-heading">{% translate 'Count your study time' %}</h2>
+      <button class="close" type="button" data-cancel-speed aria-label="{% translate 'Close dialog' %}">×</button>
+    </div>
+    <p class="group-help" id="playback-speed-help">{% translate 'What speed did you watch this video at?' %}</p>
+    <label for="completion-speed">{% translate 'Playback speed' %}</label>
+    <div class="playback-speed-input">
+      <input id="completion-speed" name="playback_speed" type="number" min="0.25" max="4" step="0.01" value="1" list="playback-speeds" required autofocus aria-describedby="speed-example">
+      <span aria-hidden="true">×</span>
+    </div>
+    <datalist id="playback-speeds"><option value="0.5"></option><option value="0.75"></option><option value="1"></option><option value="1.25"></option><option value="1.5"></option><option value="1.75"></option><option value="2"></option><option value="2.5"></option><option value="3"></option><option value="4"></option></datalist>
+    <p class="group-help" id="speed-example">{% translate 'At 2×, a 60-minute video counts as 30 minutes of study.' %}</p>
+    <div class="playback-study-preview"><span>{% translate 'Study time added today' %}</span><output id="playback-study-time" for="completion-speed" dir="ltr" aria-live="polite"></output></div>
+    <p class="group-help" id="playback-missing-duration" hidden>{% translate 'Add a duration to this item to count its study time.' %}</p>
+    <div class="dialog-actions">
+      <button type="button" data-cancel-speed>{% translate 'Cancel' %}</button>
+      <button class="primary" value="save">{% translate 'Mark complete' %}</button>
+    </div>
+  </form>
+</dialog>

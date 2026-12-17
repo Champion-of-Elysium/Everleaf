@@ -125,6 +125,7 @@ class BrowserWorkflowTests(StaticLiveServerTestCase):
             self.assertEqual(first.duration_seconds, 7200)
             self.assertEqual(timezone.localdate(first.completed_at), day)
             page.locator(f"#done-{second.pk}").check()
+            page.locator("#playback-speed-dialog").get_by_role("button", name="Mark complete", exact=True).click()
             expect(page.locator(f"#done-{second.pk}")).to_be_enabled()
             page.goto(self.live_server_url + f"/subjects/?course={course.pk}")
             expect(page.get_by_text("02:30:00 / 02:30:00", exact=True)).to_be_visible()

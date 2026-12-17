@@ -78,7 +78,7 @@ class RecentWorkflowTests(TestCase):
 
     def test_completion_toggle_records_preserves_and_clears_date(self):
         item = self.user.libraryitem_set.create(subject=self.course, title="Lesson")
-        data = {"action": "completion", "item": item.pk, "done": "1"}
+        data = {"action": "completion", "item": item.pk, "done": "1", "playback_speed": "1"}
         first = timezone.make_aware(datetime.combine(timezone.localdate(), time(8)))
         with patch("planner.library.timezone.now", return_value=first):
             self.client.post("/library/", data)
@@ -169,7 +169,7 @@ class RecentWorkflowTests(TestCase):
         item = package.items.get(position=1)
         url = f"/library/package/{package.pk}/?edit={item.pk}"
         self.assertNotIn("add_to_courses", self.client.get(url).context["edit_form"].fields)
-        self.client.post(url, {"duration_seconds_minutes": 12})
+        self.client.post(url, {"duration_seconds_minutes": 12, "playback_speed": "1"})
         item.refresh_from_db()
         self.assertEqual((item.subject_id, item.duration_seconds), (self.course.pk, 720))
 

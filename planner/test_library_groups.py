@@ -188,7 +188,7 @@ class LibraryGroupTests(TestCase):
 
     def test_video_totals_follow_completion_and_unchecking(self):
         for done, expected in (("1", "00:01:00"), ("0", "00:00:00")):
-            response = self.client.post(self.url, {"action": "completion", "item": self.first.pk, "done": done}, HTTP_ACCEPT="application/json")
+            response = self.client.post(self.url, {"action": "completion", "item": self.first.pk, "done": done, "playback_speed": "1"}, HTTP_ACCEPT="application/json")
             total = next(row for row in response.json()["video_totals"] if row["name"] == "Trees")
             self.assertEqual(total, {"name": "Trees", "total": "00:03:00", "completed": expected})
             for url in (self.url, "/library/"):
